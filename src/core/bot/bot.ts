@@ -80,9 +80,9 @@ export class Bot {
     }
     if (e.recettes.includes('arroseur')) {
       const poses = e.parcelles.filter((p) => p.arroseur).length;
-      if (poses < 3 && compter(e.sac, 'pierre') >= 6 + (res['pierre'] ?? 0)) this.faire({ type: 'fabriquer', id: 'arroseur' });
+      if (poses < 4 && compter(e.sac, 'arroseur') === 0 && compter(e.sac, 'pierre') >= 6 + (res['pierre'] ?? 0)) this.faire({ type: 'fabriquer', id: 'arroseur' });
     }
-    if (compter(e.sac, 'foin') >= 6 && compter(e.sac, 'pierre') > (res['pierre'] ?? 0) + 2) this.faire({ type: 'fabriquer', id: 'engrais' });
+    if (compter(e.sac, 'engrais') < 8 && compter(e.sac, 'foin') >= 6 && compter(e.sac, 'pierre') > (res['pierre'] ?? 0) + 2) this.faire({ type: 'fabriquer', id: 'engrais' });
   }
 
   private vendre(): void {
