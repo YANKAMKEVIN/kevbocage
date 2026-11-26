@@ -209,8 +209,8 @@ export class Bot {
     }
   }
 
-  /** Joue une journée complète et va se coucher. */
-  journee(): void {
+  /** Joue une journée complète et, par défaut, va se coucher. */
+  journee(dormir = true): void {
     this.recolterTout();
     this.faire({ type: 'voyager', vers: 'etable' });
     if (this.etat.animaux.length > 0) this.faire({ type: 'soins' });
@@ -230,7 +230,7 @@ export class Bot {
     this.moulin();
     this.faire({ type: 'voyager', vers: 'ferme' });
     this.vendre();
-    this.faire({ type: 'dormir' });
+    if (dormir) this.faire({ type: 'dormir' });
   }
 
   /** Joue jusqu'au festin du moulin (ou jusqu'à la limite de jours). */

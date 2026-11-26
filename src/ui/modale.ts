@@ -1,0 +1,59 @@
+import type { App } from './app';
+import { audio } from './audio';
+import { h } from './dom';
+
+export interface Modale {
+  el: HTMLElement;
+  corps: HTMLElement;
+  fermer(): void;
+}
+
+export interface OptionsModale {
+  titre?: string;
+  classe?: string;
+  fermable?: boolean;
+  surFermeture?: () => void;
+}
+
+/** Panneau modal (papier crème), fermeture au clic hors panneau ou sur la croix. */
+export function ouvrirModale(app: App, o: OptionsModale = {}): Modale {
+  const corps = h('div', { class: 'modale-corps' });
+  const panneau = h('div', { class: `modale panneau ${o.classe ?? ''}`, role: 'dialog', 'aria-modal': 'true' });
+  if (o.titre) panneau.append(h('h2', { class: 'modale-titre', text: o.titre }));
+  panneau.append(corps);
+  const fond = h('div', { class: 'modale-fond' }, panneau);
+  let fermee = false;
+  const fermer = (): void => {
+    if (fermee) return;
+    fermee = true;
+    fond.classList.add('sortie');
+    window.setTimeout(() => fond.remove(), 200);
+    o.surFermeture?.();
+  };
+  if (o.fermable !== false) {
+    const croix = h('button', { class: 'modale-croix', type: 'button', 'aria-label': 'Fermer', text: '✕' });
+    croix.addEventListener('click', () => {
+      audio.jouer('clic');
+      fermer();
+    });
+    panneau.append(croix);
+    fond.addEventListener('pointerdown', (e) => {
+      if (e.target === fond) fermer();
+    });
+  }
+  app.calqueModale.append(fond);
+  return { el: panneau, corps, fermer };
+}
+
+/** Confirmation simple à deux boutons. */
+export function confirmer(app: App, titre: string, texte: string, oui: string, surOui: () => void): void {
+  const m = ouvrirModale(app, { titre, classe: 'petite' });
+  const bOui = h('button', { class: 'btn primaire', type: 'button', text: oui });
+  const bNon = h('button', { class: 'btn', type: 'button', text: 'Annuler' });
+  bOui.addEventListener('click', () => {
+    m.fermer();
+    surOui();
+  });
+  bNon.addEventListener('click', () => m.fermer());
+  m.corps.append(h('p', { text: texte }), h('div', { class: 'rangee-boutons' }, bNon, bOui));
+}

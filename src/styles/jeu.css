@@ -1,0 +1,114 @@
+.ecran-jeu { overflow: hidden; }
+.conteneur-vue { position: absolute; inset: 0; }
+.vue { position: absolute; inset: 0; transition: opacity 0.25s ease; }
+.vue.entree { opacity: 0; }
+.decor { position: absolute; inset: 0; background: var(--sauge) center / cover no-repeat; }
+
+/* HUD */
+.hud { position: absolute; top: 14px; left: 14px; right: 14px; z-index: 20; display: flex; gap: 10px; align-items: flex-start; }
+.hud-date { padding: 8px 16px; min-width: 214px; }
+.hud-ligne { display: flex; align-items: center; gap: 8px; }
+.hud-saison { font: 700 26px var(--titre); }
+.hud-jour { font-size: 17px; color: var(--brun-clair); }
+.hud-meteo { width: 38px; height: 38px; object-fit: contain; }
+.hud-heure { font: 700 24px var(--titre); font-variant-numeric: tabular-nums; }
+.hud-niveau { font-size: 15px; color: var(--prairie); margin-left: auto; }
+.hud.tard .hud-heure { color: var(--terracotta); animation: battement 1s infinite; }
+.hud-ressources { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.hud-pieces, .hud-energie { display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 6px; height: 46px; }
+.hud-ico { width: 38px; height: 38px; object-fit: contain; }
+.hud-pieces-n { font: 700 26px var(--titre); font-variant-numeric: tabular-nums; }
+.hud-energie-fond { flex: 1; height: 16px; border-radius: 9px; background: rgba(90, 59, 42, 0.2); border: 2px solid var(--brun); overflow: hidden; }
+.hud-energie-barre { height: 100%; width: calc(var(--ratio, 1) * 100%); background: linear-gradient(90deg, var(--miel), #f7d36b); transition: width 0.3s; }
+.hud.fatigue .hud-energie-barre { background: var(--terracotta); }
+.hud-energie-n { font: 700 20px var(--titre); min-width: 38px; text-align: right; }
+.hud-boutons { display: flex; gap: 6px; }
+.hud-bouton {
+  width: 78px; height: 98px; border: 3px solid var(--brun); border-radius: 18px; background: linear-gradient(180deg, var(--papier), var(--creme));
+  box-shadow: 0 4px 0 rgba(90, 59, 42, 0.3); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 14px; padding: 4px;
+}
+.hud-bouton:active { transform: translateY(3px); box-shadow: none; }
+.hud-bouton-img { width: 52px; height: 52px; object-fit: contain; }
+@keyframes battement { 50% { opacity: 0.5; } }
+
+/* Objectif guidé */
+.objectif {
+  position: absolute; top: 140px; left: 50%; transform: translateX(-50%); z-index: 15; display: flex; align-items: center; gap: 10px;
+  max-width: 640px; padding: 6px 20px 6px 6px; border: 3px solid var(--brun); border-radius: 999px; background: rgba(251, 244, 228, 0.94);
+  font-size: 19px; text-align: left; box-shadow: 0 4px 0 rgba(90, 59, 42, 0.25);
+}
+.objectif.nouveau { animation: nouveau-objectif 0.8s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes nouveau-objectif { 0% { transform: translateX(-50%) scale(0.6); } 100% { transform: translateX(-50%) scale(1); } }
+.objectif-chat { width: 56px; height: 56px; object-fit: cover; border-radius: 50%; background: var(--miel); border: 2px solid var(--brun); }
+
+/* Navigation */
+.nav { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 116px; z-index: 20; display: flex; padding: 6px; gap: 2px; border-radius: 30px; }
+.nav-bouton { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: none; background: none; border-radius: 22px; font-size: 16px; transition: background 0.15s; }
+.nav-bouton.actif { background: rgba(242, 181, 68, 0.45); }
+.nav-img { width: 64px; height: 64px; object-fit: contain; transition: transform 0.15s; }
+.nav-bouton.actif .nav-img { transform: scale(1.12) translateY(-3px); }
+.nav-bouton:nth-child(1) .nav-img, .nav-bouton:nth-child(5) .nav-img { object-fit: cover; border-radius: 50%; object-position: top; }
+
+/* Teinte horaire et météo */
+.teinte { position: absolute; inset: 0; pointer-events: none; z-index: 5; transition: background 2s; mix-blend-mode: multiply; }
+.teinte[data-moment='aube'] { background: rgba(233, 163, 160, 0.18); }
+.teinte[data-moment='soir'] { background: rgba(242, 150, 70, 0.22); }
+.teinte[data-moment='nuit'] { background: rgba(50, 50, 120, 0.45); }
+.meteo-fx { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
+.meteo-fx i { position: absolute; top: -40px; left: calc(var(--x) * 1%); width: 3px; height: 34px; border-radius: 2px; background: rgba(220, 235, 255, 0.7); animation: pluie calc(0.6s + var(--d) * 0.04s) linear infinite; animation-delay: calc(var(--d) * -0.1s); will-change: transform; }
+.meteo-fx[data-fx='orage'] { animation: eclair 7s infinite; }
+.meteo-fx[data-fx='neige'] i { width: 12px; height: 12px; border-radius: 50%; background: #fff; opacity: 0.85; animation: neige calc(5s + var(--d) * 0.5s) linear infinite; animation-delay: calc(var(--d) * -0.7s); }
+@keyframes pluie { to { transform: translate(-60px, 1360px); } }
+@keyframes neige { to { transform: translate(40px, 1360px); } }
+@keyframes eclair { 0%, 96%, 100% { background: transparent; } 97% { background: rgba(255, 255, 255, 0.35); } }
+
+/* Ferme */
+.grille {
+  position: absolute; left: 50%; top: calc(360px + var(--marge-haute, 0px)); transform: translateX(-50%); width: 560px; height: 560px;
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; z-index: 3; touch-action: none;
+}
+.case {
+  position: relative; border-radius: 16px; background: var(--tuile-herbe) center / cover; outline: none;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25), 0 3px 0 rgba(60, 80, 30, 0.35);
+}
+.case.terre { background-image: var(--tuile-terre); box-shadow: inset 0 0 0 3px rgba(90, 59, 42, 0.45), 0 3px 0 rgba(60, 40, 20, 0.4); }
+.case.humide { background-image: var(--tuile-humide); box-shadow: inset 0 0 0 3px rgba(60, 40, 30, 0.6), 0 3px 0 rgba(40, 25, 15, 0.45); }
+.case.verrou { opacity: 0.35; filter: saturate(0.4); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5); }
+.case:focus-visible { box-shadow: 0 0 0 4px var(--miel); }
+.case-plante, .case-obstacle { position: absolute; left: 4%; bottom: 6%; width: 92%; height: 92%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 2px rgba(40, 30, 20, 0.35)); }
+.case-plante { transform-origin: 50% 100%; }
+.case.mure .case-plante { animation: mure 1.6s ease-in-out infinite; }
+.case-eclat { position: absolute; inset: 0; border-radius: 16px; pointer-events: none; }
+.case.mure .case-eclat { box-shadow: 0 0 0 3px #ffe48a, 0 0 18px 4px rgba(255, 228, 138, 0.8); }
+.case.engrais .case-eclat::after { content: '✦'; position: absolute; right: 4px; top: 0; color: #fff3a6; font-size: 20px; text-shadow: 0 0 4px #a87410; }
+.case.soif .case-goutte::after { content: ''; position: absolute; right: 6px; top: 6px; width: 14px; height: 14px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--ciel); border: 2px solid #2e6e8e; }
+.case.rebond { animation: rebond 0.25s ease; }
+@keyframes mure { 50% { transform: scale(1.05) rotate(1.5deg); } }
+@keyframes rebond { 40% { transform: scale(0.9); } }
+
+.bouton-caisse {
+  position: absolute; right: 22px; top: calc(236px + var(--marge-haute, 0px) / 2); z-index: 4; width: 112px; height: 100px; border: 3px solid var(--brun); border-radius: 22px;
+  background: linear-gradient(180deg, var(--papier), var(--creme)); box-shadow: 0 5px 0 rgba(90, 59, 42, 0.3); display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.caisse-img { width: 60px; height: 60px; object-fit: contain; }
+.caisse-nom { font-size: 16px; }
+.caisse-n:not(:empty) { position: absolute; top: -10px; right: -10px; min-width: 36px; height: 36px; border-radius: 18px; background: var(--terracotta); color: #fff; display: grid; place-items: center; border: 3px solid var(--brun); font-size: 18px; }
+.caisse-resume { display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 10px 14px; border-radius: 16px; background: rgba(242, 181, 68, 0.25); }
+
+.barre-outils { position: absolute; left: 14px; right: 14px; bottom: 138px; height: 120px; z-index: 10; display: flex; gap: 6px; padding: 8px; border-radius: 28px; }
+.outil {
+  position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 3px solid transparent;
+  border-radius: 20px; background: rgba(239, 224, 192, 0.6); transition: transform 0.1s, background 0.15s;
+}
+.outil.actif { border-color: var(--brun); background: linear-gradient(180deg, #fff2c4, var(--miel)); transform: translateY(-6px); box-shadow: 0 6px 0 #b07f1f; }
+.outil-img { width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(90, 59, 42, 0.3)); }
+.outil-nom { font-size: 15px; }
+.outil-n:not(:empty) { position: absolute; top: 2px; right: 6px; font: 700 18px var(--titre); background: var(--papier); border-radius: 10px; padding: 0 6px; border: 2px solid var(--brun); }
+
+/* Voile de nuit et bilan */
+.voile-nuit { position: absolute; inset: 0; z-index: 70; display: grid; place-items: center; background: #1c1630; color: #f6ebd3; font: 600 44px var(--titre); animation: fondu 0.8s ease; transition: opacity 0.7s; }
+.voile-nuit.fin { opacity: 0; }
+.bilan-date { text-align: center; font: 600 26px var(--titre); color: var(--brun-clair); }
+.bilan-ligne { display: flex; align-items: center; gap: 14px; margin: 10px 0; }
+.bilan-messages { padding-left: 24px; font-size: 19px; color: var(--brun-clair); }
+.bilan .btn { width: 100%; margin-top: 10px; }

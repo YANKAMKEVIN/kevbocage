@@ -1,0 +1,25 @@
+.ecran-titre, .ecran-intro, .ecran-fin { background: var(--prune) center / cover no-repeat; display: flex; flex-direction: column; align-items: center; }
+.logo { margin-top: 120px; text-align: center; animation: apparition 0.8s ease; }
+.logo h1 {
+  font: 700 118px var(--titre); color: #fff6dc; letter-spacing: 1px;
+  text-shadow: 0 6px 0 var(--terracotta-fonce), 0 10px 0 var(--brun), 0 18px 30px rgba(46, 34, 54, 0.55);
+  -webkit-text-stroke: 3px var(--brun);
+}
+.logo p { margin-top: 10px; font: 600 34px var(--titre); color: #fffaf0; text-shadow: 0 3px 0 var(--brun), 0 0 14px rgba(46, 34, 54, 0.7); }
+.titre-boutons { margin-top: auto; margin-bottom: 120px; display: flex; flex-direction: column; gap: 18px; align-items: center; }
+.titre-pied { position: absolute; bottom: 24px; font-size: 16px; color: #fffaf0; text-shadow: 0 1px 2px #000; }
+.lettre {
+  margin-top: 110px; width: 600px; padding: 40px 44px; transform: rotate(-1.2deg);
+  background: linear-gradient(180deg, #fffaf0, #f3e4c4); border-radius: 8px; box-shadow: var(--ombre);
+  font: 600 23px/1.45 var(--texte); color: var(--brun); white-space: pre-line;
+  border: 1px solid rgba(138, 98, 73, 0.4); animation: apparition 0.6s ease;
+}
+.lettre p:first-child, .lettre p:last-child { font-family: var(--titre); font-size: 26px; }
+.intro-bas { margin-top: auto; margin-bottom: 70px; display: flex; align-items: flex-end; gap: 10px; }
+.intro-heros { width: 220px; height: 220px; object-fit: contain; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.35)); }
+.ecran-fin { justify-content: flex-end; }
+.fin-carte { width: 640px; margin-bottom: 60px; padding: 30px; text-align: center; font-size: 22px; animation: apparition 0.8s ease; }
+.fin-carte h1 { font-size: 50px; margin-bottom: 14px; }
+.fin-portraits { display: flex; justify-content: center; margin: 10px 0; }
+.fin-portrait { width: 84px; height: 84px; object-fit: contain; margin: 0 -6px; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.25)); }
+.fin-stats { font-size: 17px; color: var(--brun-clair); }

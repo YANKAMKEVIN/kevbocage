@@ -1,0 +1,85 @@
+:root {
+  --creme: #f6ebd3;
+  --papier: #fbf4e4;
+  --papier-fonce: #efe0c0;
+  --brun: #5a3b2a;
+  --brun-clair: #8a6249;
+  --sauge: #8db580;
+  --prairie: #5f9a4e;
+  --terracotta: #d9774a;
+  --terracotta-fonce: #b45a31;
+  --miel: #f2b544;
+  --rose: #e9a3a0;
+  --ciel: #9cc9e0;
+  --prune: #5b3f5e;
+  --prune-fonce: #2e2236;
+  --ombre: 0 6px 0 rgba(90, 59, 42, 0.25), 0 12px 28px rgba(46, 34, 54, 0.25);
+  --titre: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --texte: 'Nunito', system-ui, sans-serif;
+  --echelle: 1;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--prune-fonce);
+  color: var(--brun);
+  font-family: var(--texte);
+  font-weight: 700;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+img { display: block; }
+h1, h2, h3 { font-family: var(--titre); margin: 0; }
+p { margin: 0 0 10px; }
+
+.cadre {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(242, 181, 68, 0.18), transparent 40%),
+    radial-gradient(circle at 80% 85%, rgba(141, 181, 128, 0.18), transparent 45%),
+    var(--prune-fonce);
+}
+
+/* Scène logique 720×1280, mise à l'échelle sans flou de mise en page. */
+.scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 720px;
+  height: var(--hauteur, 1280px);
+  overflow: hidden;
+  transform: translate(-50%, -50%) scale(var(--echelle));
+  transform-origin: center center;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  background: var(--creme);
+  contain: layout paint;
+}
+
+.ecran {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.ecran.entree { opacity: 0; transform: scale(1.02); }
+.ecran.sortie { opacity: 0; pointer-events: none; }
+
+.cache { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

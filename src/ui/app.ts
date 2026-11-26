@@ -1,0 +1,143 @@
+import { charger, ecrire, sauvegardeNeuve, type Sauvegarde, type Stockage } from '../core/save/sauvegarde';
+import { jouer, type Action, type Lieu } from '../core/sim/actions';
+import { nouvellePartie } from '../core/sim/etat';
+import type { EtatJeu, Evenement, Resultat } from '../core/types';
+import { audio } from './audio';
+import { h, vibrer } from './dom';
+
+/** Dimensions logiques de la scène (portrait), mise à l'échelle sur tout écran. */
+export const LARGEUR = 720;
+export const HAUTEUR = 1280;
+
+export type Route = { ecran: 'titre' } | { ecran: 'intro' } | { ecran: 'jeu'; lieu: Lieu } | { ecran: 'fin' } | { ecran: 'reglages'; retour: Route };
+
+export interface Ecran {
+  readonly el: HTMLElement;
+  maj?(): void;
+  evenements?(ev: Evenement[]): void;
+  detruire?(): void;
+}
+
+export type FabriqueEcran = (app: App, route: Route) => Ecran;
+
+export class App {
+  sauvegarde: Sauvegarde;
+  readonly scene: HTMLElement;
+  readonly calqueModale: HTMLElement;
+  readonly calqueToasts: HTMLElement;
+  private courant: Ecran | null = null;
+  readonly routeur: Partial<Record<Route['ecran'], FabriqueEcran>> = {};
+  route: Route = { ecran: 'titre' };
+  /** Écouteurs d'événements de simulation (effets visuels, scènes, etc.). */
+  private ecouteurs = new Set<(ev: Evenement[], r: Resultat) => void>();
+
+  constructor(racine: HTMLElement, private readonly stockage: Stockage) {
+    this.sauvegarde = charger(stockage).sauvegarde;
+    this.appliquerReglages();
+    this.scene = h('div', { class: 'scene', id: 'scene' });
+    this.calqueModale = h('div', { class: 'calque-modale' });
+    this.calqueToasts = h('div', { class: 'calque-toasts', 'aria-live': 'polite' });
+    this.scene.append(this.calqueModale, this.calqueToasts);
+    racine.append(h('div', { class: 'cadre' }, this.scene));
+    this.ajuster();
+    window.addEventListener('resize', () => this.ajuster());
+    document.addEventListener('visibilitychange', () => {
+      audio.suspendre(document.hidden);
+      if (document.hidden) this.sauver();
+    });
+    window.addEventListener('pagehide', () => this.sauver());
+    const deverrouiller = (): void => audio.deverrouiller();
+    window.addEventListener('pointerdown', deverrouiller, { once: false, passive: true });
+    window.addEventListener('keydown', deverrouiller, { passive: true });
+  }
+
+  get etat(): EtatJeu {
+    if (!this.sauvegarde.partie) this.sauvegarde.partie = nouvellePartie(Date.now() & 0x7fffffff);
+    return this.sauvegarde.partie;
+  }
+
+  /** Mise à l'échelle letterbox, aucune barre de défilement. */
+  ajuster(): void {
+    // Sur les téléphones très allongés, la scène s'allonge (jusqu'à 1560) au lieu d'afficher des bandes.
+    const hauteur = Math.round(Math.min(1560, Math.max(HAUTEUR, (LARGEUR * window.innerHeight) / window.innerWidth)));
+    const echelle = Math.min(window.innerWidth / LARGEUR, window.innerHeight / hauteur);
+    document.documentElement.style.setProperty('--echelle', String(echelle));
+    document.documentElement.style.setProperty('--hauteur', `${hauteur}px`);
+    document.documentElement.style.setProperty('--marge-haute', `${Math.round((hauteur - HAUTEUR) / 2)}px`);
+  }
+
+  sauver(): void {
+    ecrire(this.stockage, this.sauvegarde);
+  }
+
+  modifierReglages(m: Partial<Sauvegarde['reglages']>): void {
+    this.sauvegarde.reglages = { ...this.sauvegarde.reglages, ...m };
+    this.appliquerReglages();
+    this.sauver();
+  }
+
+  private appliquerReglages(): void {
+    audio.sons = this.sauvegarde.reglages.sons;
+    audio.musique = this.sauvegarde.reglages.musique;
+  }
+
+  nouvellePartie(): void {
+    const reglages = this.sauvegarde.reglages;
+    this.sauvegarde = { ...sauvegardeNeuve(), reglages, partie: nouvellePartie(Date.now() & 0x7fffffff) };
+    this.sauver();
+  }
+
+  remplacer(s: Sauvegarde): void {
+    this.sauvegarde = s;
+    this.appliquerReglages();
+    this.sauver();
+  }
+
+  ecouter(fn: (ev: Evenement[], r: Resultat) => void): () => void {
+    this.ecouteurs.add(fn);
+    return () => this.ecouteurs.delete(fn);
+  }
+
+  /** Joue une action de simulation, puis sons, vibrations, sauvegarde et mise à jour de l'écran. */
+  agir(a: Action): Resultat {
+    const r = jouer(this.etat, a);
+    for (const e of r.evenements) if (e.type === 'son') audio.jouer(e.nom);
+    if (!r.ok && this.sauvegarde.reglages.vibrations) vibrer(30);
+    for (const fn of this.ecouteurs) fn(r.evenements, r);
+    if (r.ok && (a.type === 'dormir' || a.type === 'voyager' || r.evenements.some((e) => e.type !== 'son'))) this.sauver();
+    else if (r.ok) this.sauverPlusTard();
+    this.courant?.maj?.();
+    return r;
+  }
+
+  private minuteurSauvegarde: number | null = null;
+  private sauverPlusTard(): void {
+    if (this.minuteurSauvegarde !== null) return;
+    this.minuteurSauvegarde = window.setTimeout(() => {
+      this.minuteurSauvegarde = null;
+      this.sauver();
+    }, 1500);
+  }
+
+  rafraichir(): void {
+    this.courant?.maj?.();
+  }
+
+  aller(route: Route): void {
+    const fabrique = this.routeur[route.ecran];
+    if (!fabrique) throw new Error(`Écran inconnu : ${route.ecran}`);
+    const ancien = this.courant;
+    this.route = route;
+    const nouveau = fabrique(this, route);
+    nouveau.el.classList.add('ecran', 'entree');
+    nouveau.el.dataset['ecran'] = route.ecran;
+    this.scene.insertBefore(nouveau.el, this.calqueModale);
+    this.courant = nouveau;
+    requestAnimationFrame(() => requestAnimationFrame(() => nouveau.el.classList.remove('entree')));
+    if (ancien) {
+      ancien.detruire?.();
+      ancien.el.classList.add('sortie');
+      window.setTimeout(() => ancien.el.remove(), 320);
+    }
+  }
+}
