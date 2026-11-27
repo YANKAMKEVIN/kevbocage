@@ -1,6 +1,10 @@
 import { IMAGES } from './images';
 
-const BASE = `${import.meta.env.BASE_URL}img/`;
+// Adresse absolue : une url() relative passée par une variable CSS serait résolue
+// par rapport à la feuille de style (dossier assets/) et non par rapport à la page.
+const BASE = typeof document === 'undefined'
+  ? `${import.meta.env.BASE_URL}img/`
+  : new URL(`${import.meta.env.BASE_URL}img/`, document.baseURI).href;
 
 export function url(cle: string): string {
   return `${BASE}${cle}.webp`;

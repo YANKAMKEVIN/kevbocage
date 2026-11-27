@@ -32,7 +32,10 @@ function imagePlante(p: Parcelle): string | null {
 
 export function vueFerme(app: App): Vue {
   const cache = new Cache();
-  const decor = h('div', { class: 'decor' });
+  // Le décor de la ferme est un cadre (maisons en haut, clôture en bas, haies sur les côtés).
+  // Il est découpé en deux moitiés collées en haut et en bas, le milieu du tableau comblant l'écart :
+  // sur les écrans très hauts, rien n'est rogné sur les côtés ni déformé.
+  const decor = h('div', { class: 'decor decor-cadre' }, h('div', { class: 'decor-haut' }), h('div', { class: 'decor-bas' }));
   const grille = h('div', { class: 'grille', 'data-test': 'grille' });
   const cases: { el: HTMLElement; plante: HTMLImageElement; objet: HTMLImageElement }[] = [];
   for (let i = 0; i < COTE_GRILLE * COTE_GRILLE; i++) {
@@ -208,7 +211,7 @@ export function vueFerme(app: App): Vue {
     el,
     maj() {
       const e = app.etat;
-      cache.style(decor, 'background-image', `url(${url(`ferme_${saisonDu(e.jour)}`)})`);
+      cache.style(decor, '--decor', `url(${url(`ferme_${saisonDu(e.jour)}`)})`);
       e.parcelles.forEach((p, i) => {
         const c = cases[i];
         if (!c) return;
