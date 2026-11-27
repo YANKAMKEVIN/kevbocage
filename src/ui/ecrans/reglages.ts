@@ -56,6 +56,6 @@ export function ouvrirReglages(app: App): void {
     zone,
     h('div', { class: 'rangee-boutons' }, bExport, bImport),
     h('div', { class: 'rangee-boutons' }, bTitre),
-    h('p', { class: 'credits', text: 'Kevbocage · un jeu original de Kevin Creations. Illustrations peintes générées pour le jeu, musique et sons synthétisés en direct.' }),
+    h('p', { class: 'credits', text: 'Clos-Fleuri · un jeu original de Kevin Creations. Illustrations peintes générées pour le jeu, musique et sons synthétisés en direct.' }),
   );
 }

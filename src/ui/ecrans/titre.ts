@@ -28,7 +28,7 @@ export function ecranTitre(app: App): Ecran {
   const el = h(
     'div',
     { class: 'ecran-titre', style: `background-image:url(${url('titre')})` },
-    h('div', { class: 'logo' }, h('h1', { text: 'Kevbocage' }), h('p', { text: 'la ferme des Quatre Vents' })),
+    h('div', { class: 'logo' }, h('h1', { text: 'Clos-Fleuri' }), h('p', { text: 'la ferme des Quatre Vents' })),
     h('div', { class: 'titre-boutons' }, partie ? continuer : null, nouvelle, options),
     h('p', { class: 'titre-pied', text: 'Un jeu Kevin Creations · v0.1' }),
   );

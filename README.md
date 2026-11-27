@@ -1,10 +1,10 @@
-# Kevbocage · la ferme des Quatre Vents
+# Clos-Fleuri · la ferme des Quatre Vents
 
 Jeu **original** et cosy de vie à la ferme, pensé pour le téléphone (tactile) comme pour l'ordinateur.
 Tu hérites de la ferme de ta grand-tante Odile, au cœur du bocage de Tilleul-les-Prés, et tu dois
 restaurer le **Moulin des Quatre Vents** pour ranimer la fête des moissons.
 
-**Jouer : https://yankamkevin.github.io/kevbocage/**
+**Jouer : https://yankamkevin.github.io/kevbocage/** (le dépôt garde son nom d’origine, « kevbocage », pour ne pas casser le lien)
 
 ## Le jeu
 

@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Kevbocage : la ferme des Quatre Vents. Jeu original et cosy de vie à la ferme, mobile et ordinateur.",
+  "description": "Clos-Fleuri : la ferme des Quatre Vents. Jeu original et cosy de vie à la ferme, mobile et ordinateur.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

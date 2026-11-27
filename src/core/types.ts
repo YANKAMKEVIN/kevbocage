@@ -1,4 +1,4 @@
-/** Types partagés du cœur de Kevbocage (aucune dépendance au DOM). */
+/** Types partagés du cœur de Clos-Fleuri (aucune dépendance au DOM). */
 
 export const SAISONS = ['printemps', 'ete', 'automne', 'hiver'] as const;
 export type Saison = (typeof SAISONS)[number];
