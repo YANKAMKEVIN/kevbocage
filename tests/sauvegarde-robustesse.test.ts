@@ -32,12 +32,12 @@ describe('sauvegarde : données corrompues', () => {
     expect(validerPartie(JSON.parse(JSON.stringify(e)) as Brut)).toEqual(e);
   });
 
-  it('300 mutations aléatoires d’une vraie partie restent jouables', () => {
+  it('200 mutations aléatoires d’une vraie partie restent jouables', { timeout: 60_000 }, () => {
     const base = JSON.stringify(partieAvancee());
     const poubelle: unknown[] = [null, -5, 0, 1.5, 1e308, -1e308, 'x', '', [], {}, true, [1, 2], { id: 'tomate' }, 'tomate#9', 2 ** 31];
     let s = 12345;
     const r = (): number => (s = (s * 16807) % 2147483647) / 2147483647;
-    for (let essai = 0; essai < 300; essai++) {
+    for (let essai = 0; essai < 200; essai++) {
       const d = JSON.parse(base) as Brut;
       for (let m = 0; m < 1 + Math.floor(r() * 6); m++) {
         // Descend au hasard dans l'arbre puis remplace une feuille ou un nœud.

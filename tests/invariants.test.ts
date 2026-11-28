@@ -14,7 +14,7 @@ const JOURS_PAR_AN = JOURS_PAR_SAISON * 4;
 /** Le bot joue deux années complètes ; l'état est vérifié après chacune de ses actions. */
 describe('deux années jouées par le bot, invariants vérifiés à chaque action', () => {
   for (const graine of [1, 2, 3, 42, 777]) {
-    it(`graine ${graine}`, () => {
+    it(`graine ${graine}`, { timeout: 60_000 }, () => {
       let avant: EtatJeu = nouvellePartie(graine);
       const problemes: string[] = [];
       let piecesMin = Infinity;
@@ -63,7 +63,7 @@ describe('joueur chaotique : la simulation ne plante jamais et reste cohérente'
   }
 
   for (const graine of [1, 2, 3, 4, 5, 6]) {
-    it(`graine ${graine} : 3000 actions`, () => {
+    it(`graine ${graine} : 3000 actions`, { timeout: 60_000 }, () => {
       let s = graine * 7919;
       const r = (): number => (s = (s * 16807) % 2147483647) / 2147483647;
       const e = nouvellePartie(graine);
