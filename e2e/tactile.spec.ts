@@ -114,3 +114,19 @@ test('une sauvegarde d’une version future n’est jamais écrasée', async ({ 
   await nouvellePartieAuDoigt(page);
   expect(await page.evaluate(() => localStorage.getItem('kevbocage.sauvegarde.illisible'))).toBe(future);
 });
+
+test('un tap juste après un glissé sur la grille change bien de lieu et d’outil', async ({ page }) => {
+  // Régression : Chrome mobile avalait le clic du tap qui suit un glissé ; la navigation au clic restait sur place.
+  await nouvellePartieAuDoigt(page);
+  for (let k = 0; k < 8; k++) {
+    await glisser(page, '.case[data-i="0"]', '.case[data-i="3"]');
+    await page.locator('[data-outil=arrosoir]').tap();
+    await expect(page.locator('[data-outil=arrosoir]')).toHaveClass(/actif/);
+    await glisser(page, '.case[data-i="0"]', '.case[data-i="3"]');
+    await page.locator('[data-lieu=foret]').tap();
+    await expect(page.locator('.nav-bouton.actif')).toHaveAttribute('data-lieu', 'foret', { timeout: 1000 });
+    await page.locator('[data-lieu=ferme]').tap();
+    await expect(page.locator('[data-test=grille]')).toBeVisible();
+    await page.locator('[data-outil=main]').tap();
+  }
+});

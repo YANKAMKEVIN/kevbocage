@@ -8,7 +8,7 @@ import { valeurCaisse } from '../../core/sim/temps';
 import { COTE_GRILLE, type Parcelle } from '../../core/types';
 import type { App } from '../app';
 import { img, url } from '../assets';
-import { Cache, h } from '../dom';
+import { auToucher, Cache, h } from '../dom';
 import { ouvrirModale } from '../modale';
 import { centreScene } from '../position';
 import { afficherEvenements } from '../toasts';
@@ -62,11 +62,16 @@ export function vueFerme(app: App): Vue {
   for (const [o, image, nom] of outils) {
     const contenu = o === 'graines' ? [imgGraine, libelleGraine] : [img(image, 'outil-img'), h('span', { class: 'outil-n' })];
     const b = h('button', { class: 'outil', type: 'button', 'data-outil': o, 'aria-label': nom }, ...contenu, h('span', { class: 'outil-nom', text: nom }));
-    b.addEventListener('click', () => {
-      if (o === 'graines') choisirGraines();
-      else memoire.outil = o;
-      vue.maj();
-    });
+    if (o === 'graines') {
+      // Ouvre une fenêtre : au clic, pour que le relâchement du doigt ne choisisse rien dedans.
+      b.addEventListener('click', () => choisirGraines());
+    } else {
+      // Au toucher : un tap juste après un glissé sur la grille ne produit pas toujours de clic sur mobile.
+      auToucher(b, () => {
+        memoire.outil = o;
+        vue.maj();
+      });
+    }
     boutonsOutils.set(o, b);
     barre.append(b);
   }
