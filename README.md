@@ -24,10 +24,11 @@ restaurer le **Moulin des Quatre Vents** pour ranimer la fête des moissons.
 | --- | --- |
 | Code typé et modulaire | TypeScript strict (`noUncheckedIndexedAccess`), cœur de simulation sans DOM (`src/core`), une vue par lieu (`src/ui/vues`), limite de 400 lignes par fichier imposée par ESLint |
 | Tests nombreux | Vitest : contenu, ferme, saisons et pousse exacte de chaque culture, météo, anniversaires, animaux, commandes, machines, quêtes, économie, sauvegarde (fuzz de corruption), campagne complète |
-| Parcours complet automatisé | Un **bot** joue des parties entières par la même API que l'interface (`jouer()`) et doit restaurer le moulin (6 graines), puis **deux années complètes** avec des invariants vérifiés après chaque action (argent jamais négatif, aucun objet fantôme, action refusée sans effet). Un **joueur chaotique** envoie des milliers d'actions absurdes. Playwright rejoue un parcours dans Chromium (mobile et ordinateur) jusqu'à l'écran de fin, plus des gestes tactiles réels (tap, glissé) |
+| Parcours complet automatisé | Un **bot** joue des parties entières par la même API que l'interface (`jouer()`) et doit restaurer le moulin (6 graines), puis **deux années complètes** avec des invariants vérifiés après chaque action (argent jamais négatif, aucun objet fantôme, action refusée sans effet). Un **joueur chaotique** envoie des milliers d'actions absurdes. Playwright rejoue un parcours dans Chromium (mobile et ordinateur) jusqu'à l'écran de fin, plus des gestes tactiles réels (tap, glissé). Le bot atteint aussi les 10 cœurs avec chaque villageois et voit toutes les scènes |
+| Visuel | Captures de référence de 6 écrans (titre, ferme, graines, village, bois, moulin) sur téléphone et ordinateur, comparées à chaque CI (`e2e/captures.spec.ts`) |
 | CI bloquante | GitHub Actions : types, lint, tests, build, puis parcours navigateur ; le déploiement Pages n'a lieu que si tout passe |
 | Sauvegarde robuste | Schéma versionné (v1 → v3) avec migrations, enveloppe à somme de contrôle, copie de secours tournante, validation champ par champ qui remet l'état en cohérence, quarantaine d'une sauvegarde illisible (jamais écrasée), alerte si le stockage est indisponible, export / import par code |
-| Perf mobile | Rendu DOM incrémental (mise à jour seulement de ce qui change), images WebP redimensionnées, préchargement prioritaire, animations en `transform`, aucun canvas plein écran (donc pas de coût lié au devicePixelRatio) ; onglet caché : musique, contexte audio et animations à l'arrêt ; redimensionnement regroupé par image |
+| Perf mobile | Rendu DOM incrémental (mise à jour seulement de ce qui change), images WebP redimensionnées, préchargement prioritaire, animations en `transform`, aucun canvas plein écran (donc pas de coût lié au devicePixelRatio) ; onglet caché : musique, contexte audio et animations à l'arrêt ; redimensionnement regroupé par image. Mesure automatique en e2e (`e2e/perf.spec.ts`, processeur ralenti 4×) : réactivité d'un appui, tâches longues, calcul au repos, fuites de nœuds, d'écouteurs et de mémoire |
 
 ## Développement
 
@@ -37,6 +38,7 @@ npm run dev        # serveur local
 npm test           # tests unitaires et campagne du bot
 npm run e2e        # parcours navigateur (après npx vite build) ; PW_PORT=5xxx pour changer de port
 npm run ci         # tout, comme la CI
+npx playwright test captures --update-snapshots  # après un changement visuel voulu
 ```
 
 ### Images
