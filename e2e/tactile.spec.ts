@@ -40,6 +40,7 @@ async function glisser(page: Page, de: string, vers: string, pas = 10): Promise<
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
+  await expect(page).toHaveTitle(/Clos-Fleuri/);
   await page.evaluate(() => localStorage.clear());
   await page.goto('/');
 });
@@ -128,5 +129,30 @@ test('un tap juste après un glissé sur la grille change bien de lieu et d’ou
     await page.locator('[data-lieu=ferme]').tap();
     await expect(page.locator('[data-test=grille]')).toBeVisible();
     await page.locator('[data-outil=main]').tap();
+  }
+});
+
+test('un tap juste après un glissé ouvre bien les graines et la caisse, sans rien choisir au relâchement', async ({ page }) => {
+  // Régression : le bouton des graines (et celui de la caisse) restaient au clic, avalé par Chrome mobile après un glissé.
+  await nouvellePartieAuDoigt(page);
+  const fenetre = page.locator('.modale');
+  for (let k = 0; k < 6; k++) {
+    await glisser(page, '.case[data-i="0"]', '.case[data-i="3"]');
+    await page.locator('[data-outil=graines]').tap();
+    await expect(page.locator('.modale-titre')).toHaveText('Quelles graines semer ?', { timeout: 1000 });
+    // Le relâchement du doigt ne doit ni refermer la fenêtre ni choisir une graine à sa place.
+    await page.waitForTimeout(300);
+    await expect(fenetre).toHaveCount(1);
+    await expect(page.locator('[data-outil=graines]')).not.toHaveClass(/actif/);
+    await page.locator('.modale .case-objet[data-objet^=graine_]').first().tap();
+    await expect(fenetre).toHaveCount(0);
+    await expect(page.locator('[data-outil=graines]')).toHaveClass(/actif/);
+    await page.locator('[data-outil=main]').tap();
+
+    await glisser(page, '.case[data-i="0"]', '.case[data-i="3"]');
+    await page.locator('[data-test=caisse]').tap();
+    await expect(fenetre).toHaveCount(1, { timeout: 1000 });
+    await page.locator('.modale-croix').tap();
+    await expect(fenetre).toHaveCount(0);
   }
 });
