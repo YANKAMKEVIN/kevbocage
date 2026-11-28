@@ -14,8 +14,8 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${port}`, trace: 'off', actionTimeout: 8_000 },
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
-    // Les gestes tactiles (tactile.spec.ts) n'ont de sens que sur le profil téléphone.
-    { name: 'ordinateur', testIgnore: /tactile/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    // Les gestes tactiles et la mesure de perf (processeur de téléphone ralenti) ne concernent que le profil téléphone.
+    { name: 'ordinateur', testIgnore: /tactile|perf/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
   ],
   webServer: {
     command: `npx vite preview --port ${port} --strictPort`,
