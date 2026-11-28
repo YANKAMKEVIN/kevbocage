@@ -12,6 +12,8 @@ import { booleen, entier, estObjet, validerPartie, type Brut } from './validatio
 export const VERSION_SAUVEGARDE = 3;
 export const CLE_PRINCIPALE = 'kevbocage.sauvegarde';
 export const CLE_SECOURS = 'kevbocage.sauvegarde.secours';
+/** Une principale illisible (version future, corruption) est mise de côté ici au lieu d'être écrasée. */
+export const CLE_QUARANTAINE = 'kevbocage.sauvegarde.illisible';
 
 export interface Reglages {
   musique: boolean;
@@ -118,8 +120,8 @@ export function valider(d: Brut, maintenant = Date.now()): Sauvegarde {
       vitesseTexte: entier(r['vitesseTexte'], 1, 1, 2),
     },
     introVue: booleen(d['introVue'], false),
-    creeLe: entier(d['creeLe'], maintenant),
-    majLe: entier(d['majLe'], maintenant),
+    creeLe: entier(d['creeLe'], maintenant, 0, Number.MAX_SAFE_INTEGER),
+    majLe: entier(d['majLe'], maintenant, 0, Number.MAX_SAFE_INTEGER),
   };
 }
 
@@ -168,6 +170,7 @@ export function ecrire(st: Stockage, s: Sauvegarde, maintenant = Date.now()): bo
   try {
     const actuelle = st.getItem(CLE_PRINCIPALE);
     if (actuelle && deserialiser(actuelle)) st.setItem(CLE_SECOURS, actuelle);
+    else if (actuelle && st.getItem(CLE_QUARANTAINE) === null) st.setItem(CLE_QUARANTAINE, actuelle);
     st.setItem(CLE_PRINCIPALE, serialiser({ ...s, majLe: maintenant }));
     return true;
   } catch {
