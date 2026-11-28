@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+/** Port configurable : plusieurs serveurs peuvent tourner sur la même machine. */
+const port = Number(process.env['PW_PORT'] ?? 4173);
+
 export default defineConfig({
   testDir: 'e2e',
   timeout: 180_000,
@@ -8,14 +11,17 @@ export default defineConfig({
   workers: 1,
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: 'http://localhost:4173', trace: 'off', actionTimeout: 8_000 },
+  use: { baseURL: `http://localhost:${port}`, trace: 'off', actionTimeout: 8_000 },
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
-    { name: 'ordinateur', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    // Les gestes tactiles et la mesure de perf (processeur de téléphone ralenti) ne concernent que le profil téléphone.
+    { name: 'ordinateur', testIgnore: /tactile|perf/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
   ],
   webServer: {
-    command: 'npx vite preview --port 4173 --strictPort',
-    port: 4173,
-    reuseExistingServer: !process.env['CI'],
+    command: `npx vite preview --port ${port} --strictPort`,
+    port,
+    // Jamais de serveur existant : sur une machine partagée, un autre jeu peut occuper le même port.
+    // (Chaque test vérifie aussi, via aides.ts, que la page servie est bien Clos-Fleuri.)
+    reuseExistingServer: false,
   },
 });

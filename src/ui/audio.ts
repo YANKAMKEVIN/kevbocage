@@ -48,8 +48,24 @@ export class Audio {
     this.lancerMusique(this.ambiance);
   }
 
+  /**
+   * Onglet caché : on coupe le séquenceur en plus du contexte audio. Sinon le minuteur continuait
+   * de programmer des notes sur un contexte figé, qui partaient toutes d'un coup au retour.
+   */
   suspendre(oui: boolean): void {
-    if (this.ctx) void (oui ? this.ctx.suspend() : this.ctx.resume());
+    if (!this.ctx) return;
+    if (oui) {
+      this.arreterMusique();
+      void this.ctx.suspend();
+    } else {
+      void this.ctx.resume();
+      this.lancerMusique(this.ambiance);
+    }
+  }
+
+  /** Vrai si le séquenceur de musique tourne (tests, débogage). */
+  get musiqueEnCours(): boolean {
+    return this.minuteur !== null;
   }
 
   private ton(freq: number, duree: number, o: { type?: OscillatorType; vol?: number; glisse?: number; delai?: number; bus?: AudioNode; attaque?: number } = {}): void {

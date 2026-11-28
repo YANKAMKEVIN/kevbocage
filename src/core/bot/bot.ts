@@ -22,13 +22,17 @@ export interface Journal {
   messagesEchec: Record<string, number>;
 }
 
+/** Appelé après chaque action du bot (tests d'invariants, journalisation). */
+export type Observateur = (etat: EtatJeu, action: Action, resultat: Resultat) => void;
+
 export class Bot {
   readonly journal: Journal = { actions: 0, echecs: 0, messagesEchec: {} };
 
-  constructor(readonly etat: EtatJeu) {}
+  constructor(readonly etat: EtatJeu, private readonly observateur?: Observateur) {}
 
   private faire(a: Action): Resultat {
     const r = jouer(this.etat, a);
+    this.observateur?.(this.etat, a, r);
     this.journal.actions++;
     if (!r.ok) {
       this.journal.echecs++;

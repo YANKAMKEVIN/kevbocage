@@ -6,7 +6,7 @@ import type { Evenement } from '../../core/types';
 import type { App, Ecran, Route } from '../app';
 import { audio } from '../audio';
 import { img } from '../assets';
-import { Cache, h } from '../dom';
+import { auToucher, Cache, h } from '../dom';
 import { creerHud } from '../hud';
 import { ouvrirModale } from '../modale';
 import { afficherEvenements, toast } from '../toasts';
@@ -51,7 +51,9 @@ export function ecranJeu(app: App, route: Route): Ecran {
   const nav = h('nav', { class: 'nav panneau' });
   const boutonsNav = NAV.map(([l, nom, image]) => {
     const b = h('button', { class: 'nav-bouton', type: 'button', 'data-lieu': l }, img(image, 'nav-img'), h('span', { text: nom }));
-    b.addEventListener('click', () => {
+    // Au toucher plutôt qu'au clic : juste après un glissé sur la grille, Chrome mobile avale le clic
+    // du tap suivant (il sert à arrêter le geste précédent) ; pointerdown, lui, arrive toujours.
+    auToucher(b, () => {
       audio.jouer('clic');
       aller(l);
     });

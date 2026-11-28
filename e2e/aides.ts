@@ -32,6 +32,8 @@ export async function aller(page: Page, lieu: string): Promise<void> {
 
 export async function nouvellePartie(page: Page): Promise<void> {
   await page.goto('/');
+  // Machine partagée : s'assurer que la page servie est bien Clos-Fleuri et pas un autre jeu.
+  await expect(page).toHaveTitle(/Clos-Fleuri/);
   await page.evaluate(() => localStorage.clear());
   await page.goto('/');
   await page.click('[data-test=nouvelle-partie]');

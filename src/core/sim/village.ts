@@ -1,5 +1,5 @@
 import { OUVERTURE } from '../content/commerce';
-import { objet } from '../content/objets';
+import { existe, objet } from '../content/objets';
 import { PALIERS_SCENES, villageois } from '../content/villageois';
 import { choisir } from '../rng';
 import type { EtatJeu, Evenement, Resultat } from '../types';
@@ -80,6 +80,7 @@ export function offrir(etat: EtatJeu, id: string, k: string): Resultat {
   if (!villageOuvert(etat)) return echec('Tout le monde dort au village.');
   if (r.cadeauAujourdhui) return echec('Tu as déjà offert un cadeau aujourd’hui à cette personne.');
   const { id: objetId, qualite } = decoder(k);
+  if (!existe(objetId)) return echec('Tu ne l’as pas dans ton sac.');
   const o = objet(objetId);
   if (o.categorie === 'machine' || o.categorie === 'outil') return echec('Garde plutôt ça pour ta ferme.');
   if (!retirerCle(etat.sac, k, 1)) return echec('Tu ne l’as pas dans ton sac.');

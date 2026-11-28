@@ -8,7 +8,7 @@ import { valeurCaisse } from '../../core/sim/temps';
 import { COTE_GRILLE, type Parcelle } from '../../core/types';
 import type { App } from '../app';
 import { img, url } from '../assets';
-import { Cache, h } from '../dom';
+import { auToucher, Cache, h } from '../dom';
 import { ouvrirModale } from '../modale';
 import { centreScene } from '../position';
 import { afficherEvenements } from '../toasts';
@@ -62,10 +62,15 @@ export function vueFerme(app: App): Vue {
   for (const [o, image, nom] of outils) {
     const contenu = o === 'graines' ? [imgGraine, libelleGraine] : [img(image, 'outil-img'), h('span', { class: 'outil-n' })];
     const b = h('button', { class: 'outil', type: 'button', 'data-outil': o, 'aria-label': nom }, ...contenu, h('span', { class: 'outil-nom', text: nom }));
-    b.addEventListener('click', () => {
+    // Au toucher : un tap juste après un glissé sur la grille ne produit pas toujours de clic sur mobile.
+    // Les graines ouvrent une fenêtre dès l'appui ; le relâchement du doigt n'y choisit rien, car les cases
+    // d'objet réagissent au clic et un clic n'est envoyé qu'à l'élément qui a reçu l'appui (le bouton).
+    auToucher(b, () => {
       if (o === 'graines') choisirGraines();
-      else memoire.outil = o;
-      vue.maj();
+      else {
+        memoire.outil = o;
+        vue.maj();
+      }
     });
     boutonsOutils.set(o, b);
     barre.append(b);
@@ -73,7 +78,7 @@ export function vueFerme(app: App): Vue {
 
   const caisseN = h('span', { class: 'caisse-n' });
   const boutonCaisse = h('button', { class: 'bouton-caisse', type: 'button', 'data-test': 'caisse' }, img('panier', 'caisse-img'), h('span', { class: 'caisse-nom', text: 'Caisse' }), caisseN);
-  boutonCaisse.addEventListener('click', () => ouvrirCaisse());
+  auToucher(boutonCaisse, () => ouvrirCaisse());
 
   const graineValide = (): string | null => {
     const g = memoire.graine;

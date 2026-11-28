@@ -6,7 +6,7 @@ import { ENERGIE_MAX, type EtatJeu, type Evenement, type Resultat, type TypeAnim
 import { saisonDu } from './calendrier';
 import { echec, payer, reussite } from './commun';
 import { dansZone, semerObstacles } from './etat';
-import { ajouter, compter, decoder, retirer, retirerCle } from './inventaire';
+import { ajouter, compter, decoder, estCleCanonique, quantiteValide, retirer, retirerCle } from './inventaire';
 import { signaler } from './progression';
 
 export function boutiqueOuverte(etat: EtatJeu): boolean {
@@ -15,7 +15,7 @@ export function boutiqueOuverte(etat: EtatJeu): boolean {
 
 export function acheter(etat: EtatJeu, id: string, n = 1): Resultat {
   if (!boutiqueOuverte(etat)) return echec('La graineterie est fermée (8 h – 19 h).');
-  if (n < 1 || !existe(id)) return echec('Article inconnu.');
+  if (!quantiteValide(n) || !existe(id)) return echec('Article inconnu.');
   let prix: number;
   const c = cultureDeGraine(id);
   if (c) {
@@ -89,7 +89,8 @@ export function acheterExtension(etat: EtatJeu): Resultat {
 /** Dépose une clé précise du sac dans la caisse d'expédition. */
 export function deposer(etat: EtatJeu, k: string, n = 1): Resultat {
   const { id } = decoder(k);
-  if (!existe(id) || objet(id).prix <= 0) return echec('Cet objet ne se vend pas.');
+  if (!quantiteValide(n)) return echec('Quantité invalide.');
+  if (!estCleCanonique(k) || !existe(id) || objet(id).prix <= 0) return echec('Cet objet ne se vend pas.');
   if (!retirerCle(etat.sac, k, n)) return echec('Tu n’en as pas assez.');
   etat.caisse[k] = (etat.caisse[k] ?? 0) + n;
   const ev: Evenement[] = [];

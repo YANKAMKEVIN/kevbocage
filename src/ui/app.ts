@@ -40,9 +40,19 @@ export class App {
     this.scene.append(this.calqueModale, this.calqueToasts);
     racine.append(h('div', { class: 'cadre' }, this.scene));
     this.ajuster();
-    window.addEventListener('resize', () => this.ajuster());
+    // Un redimensionnement (rotation, barre d'adresse mobile) émet des rafales d'événements : un calcul par image suffit.
+    let ajustementPrevu = false;
+    window.addEventListener('resize', () => {
+      if (ajustementPrevu) return;
+      ajustementPrevu = true;
+      requestAnimationFrame(() => {
+        ajustementPrevu = false;
+        this.ajuster();
+      });
+    });
     document.addEventListener('visibilitychange', () => {
       audio.suspendre(document.hidden);
+      document.documentElement.classList.toggle('onglet-cache', document.hidden);
       if (document.hidden) this.sauver();
     });
     window.addEventListener('pagehide', () => this.sauver());
@@ -66,8 +76,17 @@ export class App {
     document.documentElement.style.setProperty('--marge-haute', `${Math.round((hauteur - HAUTEUR) / 2)}px`);
   }
 
-  sauver(): void {
-    ecrire(this.stockage, this.sauvegarde);
+  /** Appelé une seule fois si l'écriture échoue (stockage plein, refusé ou absent). */
+  surEchecSauvegarde: (() => void) | null = null;
+  private echecSignale = false;
+
+  sauver(): boolean {
+    const ok = ecrire(this.stockage, this.sauvegarde);
+    if (!ok && !this.echecSignale) {
+      this.echecSignale = true;
+      this.surEchecSauvegarde?.();
+    }
+    return ok;
   }
 
   modifierReglages(m: Partial<Sauvegarde['reglages']>): void {

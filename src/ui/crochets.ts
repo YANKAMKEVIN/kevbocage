@@ -2,6 +2,7 @@ import { Bot } from '../core/bot/bot';
 import type { Action, Lieu } from '../core/sim/actions';
 import type { EtatJeu } from '../core/types';
 import type { App } from './app';
+import { audio } from './audio';
 
 /** Crochets de test exposés sur window (parcours Playwright, débogage). */
 export interface Crochets {
@@ -12,6 +13,8 @@ export interface Crochets {
   jouerJusquAuFestin(): number;
   route(): string;
   aller(lieu: Lieu): void;
+  /** Le séquenceur de musique tourne-t-il ? (doit s'arrêter quand l'onglet est caché) */
+  musiqueEnCours(): boolean;
 }
 
 declare global {
@@ -50,5 +53,6 @@ export function exposerCrochets(app: App): void {
     },
     route: () => (app.route.ecran === 'jeu' ? `jeu:${app.route.lieu}` : app.route.ecran),
     aller: (lieu) => app.aller({ ecran: 'jeu', lieu }),
+    musiqueEnCours: () => audio.musiqueEnCours,
   };
 }
