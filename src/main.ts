@@ -17,6 +17,7 @@ import { ecranIntro } from './ui/ecrans/intro';
 import { ecranJeu } from './ui/ecrans/jeu';
 import { ecranTitre } from './ui/ecrans/titre';
 import { stockageNavigateur } from './ui/stockage';
+import { toast } from './ui/toasts';
 
 async function demarrer(): Promise<void> {
   const racine = document.getElementById('app');
@@ -29,13 +30,17 @@ async function demarrer(): Promise<void> {
   const barre = document.getElementById('chargement-barre');
   await precharger((r) => barre?.style.setProperty('--progres', String(r)));
   document.getElementById('chargement')?.classList.add('fini');
-  const app = new App(racine, stockageNavigateur());
+  const { stockage, persistant } = stockageNavigateur();
+  const app = new App(racine, stockage);
+  const prevenir = (): void => toast(app, 'Sauvegarde impossible sur cet appareil : ta partie sera perdue en fermant la page. Exporte-la depuis les réglages.', 'alerte');
+  app.surEchecSauvegarde = prevenir;
   app.routeur.titre = ecranTitre;
   app.routeur.intro = ecranIntro;
   app.routeur.jeu = ecranJeu;
   app.routeur.fin = ecranFin;
   exposerCrochets(app);
   app.aller({ ecran: 'titre' });
+  if (!persistant) prevenir();
   window.setTimeout(() => document.getElementById('chargement')?.remove(), 700);
 }
 

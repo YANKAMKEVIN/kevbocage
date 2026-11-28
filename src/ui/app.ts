@@ -66,8 +66,17 @@ export class App {
     document.documentElement.style.setProperty('--marge-haute', `${Math.round((hauteur - HAUTEUR) / 2)}px`);
   }
 
-  sauver(): void {
-    ecrire(this.stockage, this.sauvegarde);
+  /** Appelé une seule fois si l'écriture échoue (stockage plein, refusé ou absent). */
+  surEchecSauvegarde: (() => void) | null = null;
+  private echecSignale = false;
+
+  sauver(): boolean {
+    const ok = ecrire(this.stockage, this.sauvegarde);
+    if (!ok && !this.echecSignale) {
+      this.echecSignale = true;
+      this.surEchecSauvegarde?.();
+    }
+    return ok;
   }
 
   modifierReglages(m: Partial<Sauvegarde['reglages']>): void {

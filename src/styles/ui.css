@@ -117,6 +117,7 @@
 .toast.fin { opacity: 0; transform: translateY(-14px); }
 .toast.fete { background: linear-gradient(180deg, #fff6d8, #fbe3a2); border-color: #a87410; }
 .toast.gain { background: #eef6e6; }
+.toast.alerte { background: #fde8e0; border-color: #a8442a; }
 @keyframes toast { from { opacity: 0; transform: translateY(-20px) scale(0.9); } }
 
 .envol {
