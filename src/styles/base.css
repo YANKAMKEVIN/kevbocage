@@ -83,3 +83,6 @@ p { margin: 0 0 10px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Onglet caché : toutes les animations (pluie, neige, envols) s'arrêtent, aucun travail en arrière-plan. */
+.onglet-cache *, .onglet-cache *::before, .onglet-cache *::after { animation-play-state: paused !important; }

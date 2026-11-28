@@ -40,9 +40,19 @@ export class App {
     this.scene.append(this.calqueModale, this.calqueToasts);
     racine.append(h('div', { class: 'cadre' }, this.scene));
     this.ajuster();
-    window.addEventListener('resize', () => this.ajuster());
+    // Un redimensionnement (rotation, barre d'adresse mobile) émet des rafales d'événements : un calcul par image suffit.
+    let ajustementPrevu = false;
+    window.addEventListener('resize', () => {
+      if (ajustementPrevu) return;
+      ajustementPrevu = true;
+      requestAnimationFrame(() => {
+        ajustementPrevu = false;
+        this.ajuster();
+      });
+    });
     document.addEventListener('visibilitychange', () => {
       audio.suspendre(document.hidden);
+      document.documentElement.classList.toggle('onglet-cache', document.hidden);
       if (document.hidden) this.sauver();
     });
     window.addEventListener('pagehide', () => this.sauver());
