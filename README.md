@@ -22,7 +22,7 @@ restaurer le **Moulin des Quatre Vents** pour ranimer la fête des moissons.
 
 | Exigence | Mise en œuvre |
 | --- | --- |
-| Code typé et modulaire | TypeScript strict (`noUncheckedIndexedAccess`), cœur de simulation sans DOM (`src/core`), une vue par lieu (`src/ui/vues`), limite de 450 lignes par fichier imposée par ESLint |
+| Code typé et modulaire | TypeScript strict (`noUncheckedIndexedAccess`), cœur de simulation sans DOM (`src/core`), une vue par lieu (`src/ui/vues`), limite de 400 lignes par fichier imposée par ESLint |
 | Tests nombreux | Vitest : contenu, ferme, économie, village, atelier, sauvegarde, progression, campagne complète |
 | Parcours complet automatisé | Un **bot** joue des parties entières par la même API que l'interface (`jouer()`) et doit restaurer le moulin (6 graines). Playwright rejoue un parcours au doigt dans Chromium (mobile et ordinateur) jusqu'à l'écran de fin |
 | CI bloquante | GitHub Actions : types, lint, tests, build, puis parcours navigateur ; le déploiement Pages n'a lieu que si tout passe |
