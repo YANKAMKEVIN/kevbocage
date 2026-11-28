@@ -21,6 +21,7 @@ export function chantierOuvert(etat: EtatJeu, id: string): boolean {
 
 /** Livre tout ce qui est possible pour un chantier. */
 export function livrer(etat: EtatJeu, id: string): Resultat {
+  if (!CHANTIERS.some((c) => c.id === id)) return echec('Chantier inconnu.');
   const def = chantier(id);
   const c = etat.chantiers[id];
   if (!c || c.fini) return echec('Ce chantier est terminé.');

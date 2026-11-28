@@ -1,5 +1,5 @@
 import { MACHINES, MAX_MACHINES, recette } from '../content/atelier';
-import { objet } from '../content/objets';
+import { existe, objet } from '../content/objets';
 import type { EtatJeu, Evenement, Resultat, TypeMachine } from '../types';
 import { echec, effort, reussite } from './commun';
 import { a, ajouter, retirer, retirerTout } from './inventaire';
@@ -38,7 +38,7 @@ export function charger(etat: EtatJeu, index: number, entree: string): Resultat 
   if (m.type === 'ruche') return echec('La ruche travaille toute seule.');
   if (m.entree || m.sortie) return echec('Cette machine est occupée.');
   const produit = MACHINES[m.type].produit(entree);
-  if (!produit) return echec(`${objet(entree).nom} ne convient pas à cette machine.`);
+  if (!produit) return echec(`${existe(entree) ? objet(entree).nom : 'Cet objet'} ne convient pas à cette machine.`);
   if (!retirer(etat.sac, entree, 1)) return echec('Tu n’en as pas.');
   m.entree = entree;
   m.jours = MACHINES[m.type].duree;
