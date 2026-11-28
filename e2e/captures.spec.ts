@@ -8,7 +8,9 @@ import { aller, fermerModales, nouvellePartie } from './aides';
  * Mettre à jour après un changement visuel voulu : npx playwright test captures --update-snapshots
  */
 
-const OPTIONS = { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.01, threshold: 0.25 } as const;
+// Tolérance de 3 % : le rendu des petits textes (anticrénelage) diffère un peu entre machines ;
+// l'écran du moulin, très chargé en texte, montrait 1,2 % d'écart sur la CI. Une mise en page cassée dépasse largement.
+const OPTIONS = { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.03, threshold: 0.25 } as const;
 
 /** Attend que les images et les polices soient chargées, et que les toasts aient disparu. */
 async function stabiliser(page: Page): Promise<void> {
