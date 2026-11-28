@@ -20,6 +20,8 @@ export default defineConfig({
   webServer: {
     command: `npx vite preview --port ${port} --strictPort`,
     port,
-    reuseExistingServer: !process.env['CI'],
+    // Jamais de serveur existant : sur une machine partagée, un autre jeu peut occuper le même port.
+    // (Chaque test vérifie aussi, via aides.ts, que la page servie est bien Clos-Fleuri.)
+    reuseExistingServer: false,
   },
 });
