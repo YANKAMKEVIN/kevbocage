@@ -50,15 +50,18 @@ export class App {
         this.ajuster();
       });
     });
-    document.addEventListener('visibilitychange', () => {
-      audio.suspendre(document.hidden);
-      document.documentElement.classList.toggle('onglet-cache', document.hidden);
-      if (document.hidden) this.sauver();
-    });
+    document.addEventListener('visibilitychange', () => this.veille(document.hidden));
     window.addEventListener('pagehide', () => this.sauver());
     const deverrouiller = (): void => audio.deverrouiller();
     window.addEventListener('pointerdown', deverrouiller, { once: false, passive: true });
     window.addEventListener('keydown', deverrouiller, { passive: true });
+  }
+
+  /** Arrière-plan (onglet caché, appli derrière) : son coupé, animations figées, partie enregistrée. */
+  veille(cachee: boolean): void {
+    audio.suspendre(cachee);
+    document.documentElement.classList.toggle('onglet-cache', cachee);
+    if (cachee) this.sauver();
   }
 
   get etat(): EtatJeu {

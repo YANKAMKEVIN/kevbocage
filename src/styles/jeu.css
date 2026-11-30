@@ -116,3 +116,6 @@
 .bilan-ligne { display: flex; align-items: center; gap: 14px; margin: 10px 0; }
 .bilan-messages { padding-left: 24px; font-size: 19px; color: var(--brun-clair); }
 .bilan .btn { width: 100%; margin-top: 10px; }
+
+/* Appli Android : pas de fondu « multiply » sur toute la scène (coûteux sur téléphone) ; une teinte un peu plus légère à la place. */
+.natif .teinte { mix-blend-mode: normal; opacity: 0.75; }

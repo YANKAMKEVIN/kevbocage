@@ -1,7 +1,7 @@
 {
   "name": "kevbocage",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "Clos-Fleuri : la ferme des Quatre Vents. Jeu original et cosy de vie à la ferme, mobile et ordinateur.",
   "scripts": {
@@ -14,19 +14,29 @@
     "test:watch": "vitest",
     "bot": "vitest run tests/campagne.test.ts",
     "e2e": "playwright test --trace off",
-    "ci": "npm run typecheck && npm run lint && npm run test && vite build && npm run e2e"
+    "ci": "npm run typecheck && npm run lint && npm run test && vite build && npm run e2e",
+    "mobile:sync": "npm run build && node mobile/check-dist.mjs && cap sync android",
+    "mobile:icones": "node mobile/icones.mjs",
+    "mobile:apk": "npm run mobile:sync && cd android && ./gradlew --no-daemon assembleRelease",
+    "mobile:test": "node e2e/android.mjs"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.6.3",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.63.0",
     "@types/node": "^22.20.7",
     "eslint": "^9.39.5",
+    "globals": "14.0.0",
+    "sharp": "0.35.5",
     "typescript": "5.9",
     "typescript-eslint": "^8.74.0",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.3",
     "@fontsource/fredoka": "^5.3.0",
     "@fontsource/nunito": "^5.3.0"
   }

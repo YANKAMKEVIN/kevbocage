@@ -18,6 +18,8 @@ import { ecranJeu } from './ui/ecrans/jeu';
 import { ecranTitre } from './ui/ecrans/titre';
 import { stockageNavigateur } from './ui/stockage';
 import { toast } from './ui/toasts';
+import { calqueOuvert, fermerCalque } from './ui/focus';
+import { initNatif } from './native/natif';
 
 async function demarrer(): Promise<void> {
   const racine = document.getElementById('app');
@@ -40,6 +42,18 @@ async function demarrer(): Promise<void> {
   app.routeur.fin = ecranFin;
   exposerCrochets(app);
   app.aller({ ecran: 'titre' });
+  // Appli Android : bouton retour (fenêtres comme Échap, puis écran titre), partie enregistrée en arrière-plan.
+  initNatif({
+    etatRetour: () => ({ fenetre: calqueOuvert(), ecran: app.route.ecran }),
+    retour: (a) => {
+      if (a === 'fermer') fermerCalque();
+      else if (a === 'titre') {
+        app.sauver();
+        app.aller({ ecran: 'titre' });
+      }
+    },
+    veille: (c) => app.veille(c),
+  });
   if (!persistant) prevenir();
   window.setTimeout(() => document.getElementById('chargement')?.remove(), 700);
 }
