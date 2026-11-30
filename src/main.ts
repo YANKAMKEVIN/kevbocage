@@ -19,7 +19,7 @@ import { ecranTitre } from './ui/ecrans/titre';
 import { stockageNavigateur } from './ui/stockage';
 import { toast } from './ui/toasts';
 import { calqueOuvert, fermerCalque } from './ui/focus';
-import { initNatif } from './native/natif';
+import { initNatif, isNative } from './native/natif';
 
 async function demarrer(): Promise<void> {
   const racine = document.getElementById('app');
@@ -30,7 +30,10 @@ async function demarrer(): Promise<void> {
   racineStyle.setProperty('--piece', `url(${url('piece')})`);
   racineStyle.setProperty('--tuile-humide', `url(${url('tuile_terre_humide')})`);
   const barre = document.getElementById('chargement-barre');
-  await precharger((r) => barre?.style.setProperty('--progres', String(r)));
+  const images = await precharger((r) => barre?.style.setProperty('--progres', String(r)));
+  // dans l'appli, le journal natif dit si les illustrations se décodent (vérifié sur le simulateur iOS)
+  // eslint-disable-next-line no-console -- marqueur lu par le test iOS (e2e/ios.mjs)
+  if (isNative()) console.info(`KEVBOCAGE illustrations ${images.decodees}/${images.total}`);
   document.getElementById('chargement')?.classList.add('fini');
   const { stockage, persistant } = stockageNavigateur();
   const app = new App(racine, stockage);

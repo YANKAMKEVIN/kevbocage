@@ -14,5 +14,11 @@
       "insetsHandling": "disable",
       "hidden": true
     }
+  },
+  "ios": {
+    "backgroundColor": "#5b3f5e",
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "limitsNavigationsToAppBoundDomains": false
   }
 }

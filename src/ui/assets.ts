@@ -23,17 +23,19 @@ export function img(cle: string, classe = '', alt = ''): HTMLImageElement {
 
 /**
  * Précharge d'abord l'essentiel (titre, interface), puis le reste en tâche de fond
- * pour un démarrage rapide sur mobile.
+ * pour un démarrage rapide sur mobile. Rend le nombre d'images essentielles décodées et leur total.
  */
-export async function precharger(surProgres: (ratio: number) => void): Promise<void> {
+export async function precharger(surProgres: (ratio: number) => void): Promise<{ decodees: number; total: number }> {
   const prioritaires: string[] = IMAGES.filter((c) => c === 'titre' || c === 'biscotte' || c === 'heros' || c === 'piece' || c === 'energie');
   let faits = 0;
+  let decodees = 0;
   await Promise.all(
     prioritaires.map(async (cle) => {
       const i = new Image();
       i.src = url(cle);
       try {
         await i.decode();
+        decodees++;
       } catch {
         console.warn(`Image manquante : ${cle}`);
       }
@@ -49,4 +51,5 @@ export async function precharger(surProgres: (ratio: number) => void): Promise<v
     }
   };
   window.setTimeout(charger, 200);
+  return { decodees, total: prioritaires.length };
 }
