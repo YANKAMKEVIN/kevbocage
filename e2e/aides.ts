@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { version } from '../package.json';
 
 /** Ferme les dialogues (Biscotte, scènes) qui peuvent s'ouvrir à tout moment. */
 export async function passerDialogues(page: Page): Promise<void> {
@@ -36,6 +37,8 @@ export async function nouvellePartie(page: Page): Promise<void> {
   await expect(page).toHaveTitle(/Clos-Fleuri/);
   await page.evaluate(() => localStorage.clear());
   await page.goto('/');
+  // Le pied de l'écran titre affiche la version de package.json (et non un numéro figé).
+  await expect(page.locator('.titre-pied')).toContainText(`v${version}`);
   await page.click('[data-test=nouvelle-partie]');
   await page.click('[data-test=arriver]');
   await expect(page.locator('[data-test=grille]')).toBeVisible();

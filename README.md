@@ -49,6 +49,11 @@ npm run mobile:test     # parcours au doigt sur un Android branché (adb)
 
 Signature : `bash mobile/creer-cle.sh kevbocage` crée la clé et l'enregistre dans les secrets GitHub (jamais dans le dépôt).
 
+## À décider par Kevin
+
+- **Téléphone couché (paysage)** : la scène est pensée en portrait et se réduit pour tenir en hauteur. Sur un téléphone couché (915×412), tout est affiché au tiers de sa taille : les boutons ne font plus que 24 à 25 px au doigt (45 px et plus en portrait). L'appli Android suit pourtant la rotation (`fullUser`). Deux voies : bloquer l'appli et le site en portrait, ou dessiner une vraie mise en page paysage (barre de navigation sur le côté).
+- **Amitié** : elle monte d'environ 100 points par jour quand on parle et offre un cadeau aimé chaque jour ; les 10 cœurs arrivent donc vite. À ralentir ou non (équilibrage).
+
 ## Développement
 
 ```bash
