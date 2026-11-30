@@ -5,6 +5,7 @@ import { h } from '../dom';
 import { confirmer } from '../modale';
 import { formatDate } from '../../core/sim/calendrier';
 import { ouvrirReglages } from './reglages';
+import { VERSION } from '../../native/version';
 
 export function ecranTitre(app: App): Ecran {
   const partie = app.sauvegarde.partie;
@@ -30,7 +31,7 @@ export function ecranTitre(app: App): Ecran {
     { class: 'ecran-titre', style: `background-image:url(${url('titre')})` },
     h('div', { class: 'logo' }, h('h1', { text: 'Clos-Fleuri' }), h('p', { text: 'la ferme des Quatre Vents' })),
     h('div', { class: 'titre-boutons' }, partie ? continuer : null, nouvelle, options),
-    h('p', { class: 'titre-pied', text: 'Un jeu Kevin Creations · v0.1' }),
+    h('p', { class: 'titre-pied', text: `Un jeu Kevin Creations · v${VERSION}` }),
   );
   audio.lancerMusique('titre');
   return { el };
