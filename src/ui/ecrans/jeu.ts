@@ -7,7 +7,7 @@ import type { App, Ecran, Route } from '../app';
 import { audio } from '../audio';
 import { img } from '../assets';
 import { auToucher, Cache, h } from '../dom';
-import { conserverFocus } from '../focus';
+import { conserverFocus, ouvrirCalque } from '../focus';
 import { creerHud } from '../hud';
 import { ouvrirModale } from '../modale';
 import { afficherEvenements, toast } from '../toasts';
@@ -95,14 +95,22 @@ export function ecranJeu(app: App, route: Route): Ecran {
     monter(l);
   }
 
+  let endormi = false;
   function dormir(): void {
+    // Une seule nuit à la fois : Entrée répétée (ou maintenue) sur « Dormir » ne doit pas sauter plusieurs jours.
+    if (endormi) return;
+    endormi = true;
     const avant = app.etat.pieces;
-    const voile = h('div', { class: 'voile-nuit' }, h('p', { text: 'Bonne nuit…' }));
+    const voile = h('div', { class: 'voile-nuit', role: 'status' }, h('p', { text: 'Bonne nuit…' }));
     app.scene.append(voile);
+    // Pendant la nuit, le voile garde le focus : ni clavier ni bouton retour du téléphone n'agissent derrière.
+    const liberer = ouvrirCalque(voile, null);
     window.setTimeout(() => {
       const r = app.agir({ type: 'dormir' });
       monter('ferme');
       window.setTimeout(() => {
+        endormi = false;
+        liberer();
         voile.classList.add('fin');
         window.setTimeout(() => voile.remove(), 700);
         if (r.evenements.some((e) => e.type === 'festin')) {
