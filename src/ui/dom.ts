@@ -26,7 +26,8 @@ export function auToucher(el: HTMLElement, fn: (ev: Event) => void): void {
   el.addEventListener('keydown', (ev) => {
     if (ev.key === 'Enter' || ev.key === ' ') {
       ev.preventDefault();
-      fn(ev);
+      // Touche maintenue : la répétition automatique ouvrirait plusieurs fenêtres.
+      if (!ev.repeat) fn(ev);
     }
   });
 }
