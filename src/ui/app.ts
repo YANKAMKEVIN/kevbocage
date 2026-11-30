@@ -4,6 +4,7 @@ import { nouvellePartie } from '../core/sim/etat';
 import type { EtatJeu, Evenement, Resultat } from '../core/types';
 import { audio } from './audio';
 import { h, vibrer } from './dom';
+import { zoneUtile } from './zone';
 
 /** Dimensions logiques de la scène (portrait), mise à l'échelle sur tout écran. */
 export const LARGEUR = 720;
@@ -23,6 +24,8 @@ export type FabriqueEcran = (app: App, route: Route) => Ecran;
 export class App {
   sauvegarde: Sauvegarde;
   readonly scene: HTMLElement;
+  /** Fond de la fenêtre ; son padding suit l'encoche et la barre d'accueil des iPhone. */
+  readonly cadre: HTMLElement;
   readonly calqueModale: HTMLElement;
   readonly calqueToasts: HTMLElement;
   private courant: Ecran | null = null;
@@ -38,7 +41,8 @@ export class App {
     this.calqueModale = h('div', { class: 'calque-modale' });
     this.calqueToasts = h('div', { class: 'calque-toasts', 'aria-live': 'polite' });
     this.scene.append(this.calqueModale, this.calqueToasts);
-    racine.append(h('div', { class: 'cadre' }, this.scene));
+    this.cadre = h('div', { class: 'cadre' }, this.scene);
+    racine.append(this.cadre);
     this.ajuster();
     // Un redimensionnement (rotation, barre d'adresse mobile) émet des rafales d'événements : un calcul par image suffit.
     let ajustementPrevu = false;
@@ -72,8 +76,10 @@ export class App {
   /** Mise à l'échelle letterbox, aucune barre de défilement. */
   ajuster(): void {
     // Sur les téléphones très allongés, la scène s'allonge (jusqu'à 1560) au lieu d'afficher des bandes.
-    const hauteur = Math.round(Math.min(1560, Math.max(HAUTEUR, (LARGEUR * window.innerHeight) / window.innerWidth)));
-    const echelle = Math.min(window.innerWidth / LARGEUR, window.innerHeight / hauteur);
+    // Zone utile : la fenêtre moins l'encoche et la barre d'accueil des iPhone (env(safe-area-inset-*) sur .cadre).
+    const { largeur, hauteur: haut } = zoneUtile(this.cadre);
+    const hauteur = Math.round(Math.min(1560, Math.max(HAUTEUR, (LARGEUR * haut) / largeur)));
+    const echelle = Math.min(largeur / LARGEUR, haut / hauteur);
     document.documentElement.style.setProperty('--echelle', String(echelle));
     document.documentElement.style.setProperty('--hauteur', `${hauteur}px`);
     document.documentElement.style.setProperty('--marge-haute', `${Math.round((hauteur - HAUTEUR) / 2)}px`);

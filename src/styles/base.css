@@ -49,6 +49,8 @@ p { margin: 0 0 10px; }
   display: grid;
   place-items: center;
   overflow: hidden;
+  /* encoche et barre d'accueil des iPhone : la scène tient dans la zone utile (src/ui/zone.ts) */
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   background:
     radial-gradient(circle at 20% 15%, rgba(242, 181, 68, 0.18), transparent 40%),
     radial-gradient(circle at 80% 85%, rgba(141, 181, 128, 0.18), transparent 45%),
@@ -58,8 +60,9 @@ p { margin: 0 0 10px; }
 /* Scène logique 720×1280, mise à l'échelle sans flou de mise en page. */
 .scene {
   position: absolute;
-  left: 50%;
-  top: 50%;
+  /* centre de la zone utile (le padding de .cadre ne déplace pas un enfant positionné) */
+  left: calc(50% + (env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / 2);
+  top: calc(50% + (env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 2);
   width: 720px;
   height: var(--hauteur, 1280px);
   overflow: hidden;
