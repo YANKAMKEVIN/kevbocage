@@ -97,8 +97,10 @@ try {
   await homeAndBack();
   await sleep(1500);
   const garde = await page.evaluate(() => {
+    // La sauvegarde enveloppe les données (chaîne JSON) avec une somme de contrôle.
     const s = JSON.parse(localStorage.getItem('kevbocage.sauvegarde') || 'null');
-    return { route: window.__kevbocage.route(), enregistree: !!s, labouree: !!JSON.stringify(s).includes('"labouree":true') };
+    const d = s ? JSON.parse(s.donnees) : null;
+    return { route: window.__kevbocage.route(), enregistree: !!d, labouree: !!d && JSON.stringify(d).includes('"labouree":true') };
   });
   if (!check(garde.route === 'jeu:village' && garde.enregistree && garde.labouree, `après un passage en arrière-plan : partie enregistrée et retrouvée (${JSON.stringify(garde)})`)) await diag('après accueil');
 
