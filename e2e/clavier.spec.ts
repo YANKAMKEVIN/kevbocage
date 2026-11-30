@@ -134,6 +134,25 @@ test('une touche maintenue sur Graines n’ouvre qu’une seule fenêtre, et rie
   expect(await focus(page)).toBe('button.outil');
 });
 
+test('Entrée répétée sur « Dormir » ne fait passer qu’une seule nuit', async ({ page }) => {
+  await partieAuClavier(page);
+  await allerVers(page, 'maison');
+  await page.locator('[data-test=dormir]').focus();
+  // Avant : chaque Entrée pendant « Bonne nuit… » relançait le sommeil (3 appuis = 3 jours et 3 bilans).
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press(' ');
+  // Pendant la nuit, le voile garde le focus (Échap ne ferme rien, aucun bouton derrière n'est actionné).
+  expect(await page.evaluate(() => !!document.activeElement?.closest('.voile-nuit'))).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-test=bilan-ok]')).toBeFocused({ timeout: 10_000 });
+  expect(await fenetresOuvertes(page)).toBe(1);
+  expect(await etat<number>(page, 'e.jour')).toBe(1);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.modale-fond:not(.sortie)')).toHaveCount(0);
+  await expect(page.locator('.voile-nuit')).toHaveCount(0);
+});
+
 test('choisir des graines au clavier puis semer avec l’outil Graines', async ({ page }) => {
   await partieAuClavier(page);
   const i = await etat<number>(page, 'e.parcelles.findIndex(p => p.debloquee && !p.obstacle)');
