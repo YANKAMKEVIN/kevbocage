@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Clos-Fleuri</string>
+    <string name="title_activity_main">Clos-Fleuri</string>
+    <string name="package_name">dev.kevin.kevbocage</string>
+    <string name="custom_url_scheme">dev.kevin.kevbocage</string>
+</resources>

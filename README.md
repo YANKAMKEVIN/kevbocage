@@ -31,6 +31,24 @@ restaurer le **Moulin des Quatre Vents** pour ranimer la fête des moissons.
 | Sauvegarde robuste | Schéma versionné (v1 → v3) avec migrations, enveloppe à somme de contrôle, copie de secours tournante, validation champ par champ qui remet l'état en cohérence, quarantaine d'une sauvegarde illisible (jamais écrasée), alerte si le stockage est indisponible, export / import par code |
 | Perf mobile | Rendu DOM incrémental (mise à jour seulement de ce qui change), images WebP redimensionnées, préchargement prioritaire, animations en `transform`, aucun canvas plein écran (donc pas de coût lié au devicePixelRatio) ; onglet caché : musique, contexte audio et animations à l'arrêt ; redimensionnement regroupé par image. Mesure automatique en e2e (`e2e/perf.spec.ts`, processeur ralenti 4×) : réactivité d'un appui, tâches longues, calcul au repos, fuites de nœuds, d'écouteurs et de mémoire |
 
+## Appli Android
+
+Clos-Fleuri existe aussi en appli Android (Capacitor) : plein écran, icône et écran de démarrage tirés de l'illustration du titre (la chaumière et le chat), polices et images embarquées (aucune connexion nécessaire).
+
+- **Télécharger** : [kevbocage.apk](https://github.com/yankamkevin/kevbocage/releases/latest/download/kevbocage.apk) (dernière version publiée).
+- **Bouton retour** (`src/native/retour.ts`) : il ferme la fenêtre ouverte comme Échap (sac, journal, options, boutique, dialogues de Biscotte qu'il fait avancer) ; sans fenêtre, il ramène à l'écran titre (partie enregistrée) ; au titre, il quitte l'appli.
+- **Arrière-plan** : la partie est enregistrée, le son se coupe et les animations s'arrêtent.
+- **CI** (`.github/workflows/android.yml`) : construction de l'APK, puis parcours au doigt sur un émulateur Android (`e2e/android.mjs`, parcelle labourée au doigt) ; à chaque fusion sur `main`, l'APK est publié dans les Releases (`android-v<version>`).
+
+```bash
+npm run mobile:sync     # build + contrôle de dist/ + copie dans android/
+npm run mobile:icones   # icônes et écran de démarrage depuis public/img/titre.webp
+npm run mobile:apk      # APK signé (clé fournie par KEV_KEYSTORE)
+npm run mobile:test     # parcours au doigt sur un Android branché (adb)
+```
+
+Signature : `bash mobile/creer-cle.sh kevbocage` crée la clé et l'enregistre dans les secrets GitHub (jamais dans le dépôt).
+
 ## Développement
 
 ```bash

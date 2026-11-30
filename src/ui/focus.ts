@@ -116,3 +116,14 @@ export function conserverFocus(racine: HTMLElement, reconstruire: () => void): v
   const cible = apres.find((x) => signature(x) === cle) ?? apres[Math.min(Math.max(position, 0), apres.length - 1)];
   cible?.focus({ preventScroll: true });
 }
+
+/** Fenêtre au premier plan : 'fermable' (Échap la ferme), 'bloquee' (sans fermeture), ou null (bouton retour du téléphone). */
+export function calqueOuvert(): 'fermable' | 'bloquee' | null {
+  const c = sommet();
+  return c ? (c.echap ? 'fermable' : 'bloquee') : null;
+}
+
+/** Ferme la fenêtre au premier plan comme Échap. */
+export function fermerCalque(): void {
+  sommet()?.echap?.();
+}

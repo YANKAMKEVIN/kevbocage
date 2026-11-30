@@ -1,0 +1,18 @@
+{
+  "appId": "dev.kevin.kevbocage",
+  "appName": "Clos-Fleuri",
+  "webDir": "dist",
+  "backgroundColor": "#5b3f5e",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#5b3f5e",
+    "allowMixedContent": false,
+    "captureInput": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "hidden": true
+    }
+  }
+}
