@@ -1,5 +1,7 @@
 import { expect, type Page } from '@playwright/test';
-import { version } from '../package.json';
+import { readFileSync } from 'node:fs';
+
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string };
 
 /** Ferme les dialogues (Biscotte, scènes) qui peuvent s'ouvrir à tout moment. */
 export async function passerDialogues(page: Page): Promise<void> {
