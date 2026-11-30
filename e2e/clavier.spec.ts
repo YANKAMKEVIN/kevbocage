@@ -239,7 +239,8 @@ test('village au clavier : fiche d’un villageois, parler, et dialogue de scèn
   await expect(page.locator('[data-test=parler]')).toBeVisible();
   await tabJusqua(page, '[data-test=parler]');
   await page.keyboard.press('Enter');
-  await expect(page.locator('[data-test=dialogue]')).toContainText('cœurs');
+  // (un dialogue précédent peut encore finir de disparaître)
+  await expect(page.locator('.dialogue-fond:not(.sortie) [data-test=dialogue]').first()).toContainText('cœurs');
   expect(await dansUneFenetre(page)).toBe(true);
   await dialoguesAuClavier(page);
   expect(await etat<number>(page, 'Object.values(e.relations).filter(r => r.parleAujourdhui).length')).toBe(1);
