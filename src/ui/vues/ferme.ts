@@ -9,10 +9,12 @@ import { COTE_GRILLE, type Parcelle } from '../../core/types';
 import type { App } from '../app';
 import { img, url } from '../assets';
 import { auToucher, Cache, h } from '../dom';
+import { conserverFocus } from '../focus';
 import { ouvrirModale } from '../modale';
 import { centreScene } from '../position';
 import { afficherEvenements } from '../toasts';
 import { caseObjet, ouvrirSac } from './sac';
+import { DEPLACEMENTS, decrireParcelle, parcelleVoisine } from './parcelle';
 import type { Vue } from './vue';
 
 export type Outil = 'main' | 'houe' | 'arrosoir' | 'graines' | 'engrais' | 'arroseur';
@@ -36,12 +38,12 @@ export function vueFerme(app: App): Vue {
   // Il est découpé en deux moitiés collées en haut et en bas, le milieu du tableau comblant l'écart :
   // sur les écrans très hauts, rien n'est rogné sur les côtés ni déformé.
   const decor = h('div', { class: 'decor decor-cadre' }, h('div', { class: 'decor-haut' }), h('div', { class: 'decor-bas' }));
-  const grille = h('div', { class: 'grille', 'data-test': 'grille' });
+  const grille = h('div', { class: 'grille', 'data-test': 'grille', role: 'group', 'aria-label': 'Parcelles de la ferme (flèches pour se déplacer)' });
   const cases: { el: HTMLElement; plante: HTMLImageElement; objet: HTMLImageElement }[] = [];
   for (let i = 0; i < COTE_GRILLE * COTE_GRILLE; i++) {
     const plante = img('stade_semis', 'case-plante');
     const ob = img('obstacle_herbes', 'case-obstacle');
-    const el = h('div', { class: 'case', 'data-i': String(i), role: 'button', 'aria-label': `Parcelle ${i + 1}` }, plante, ob, h('span', { class: 'case-goutte' }), h('span', { class: 'case-eclat' }));
+    const el = h('div', { class: 'case', 'data-i': String(i), role: 'button' }, plante, ob, h('span', { class: 'case-goutte' }), h('span', { class: 'case-eclat' }));
     cases.push({ el, plante, objet: ob });
     grille.append(el);
   }
@@ -169,19 +171,48 @@ export function vueFerme(app: App): Vue {
   };
   window.addEventListener('pointerup', fin);
   window.addEventListener('pointercancel', fin);
+  // Clavier : la grille ne compte qu'un arrêt de tabulation ; les flèches passent d'une parcelle ouverte à l'autre.
+  let caseClavier = 0;
+  const ouverte = (i: number): boolean => !!app.etat.parcelles[i]?.debloquee;
+  const viser = (i: number): void => {
+    caseClavier = i;
+    vue.maj();
+    cases[i]?.el.focus({ preventScroll: true });
+  };
+  grille.addEventListener('focusin', (e) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>('.case');
+    if (el) caseClavier = Number(el.dataset['i']);
+  });
   grille.addEventListener('keydown', (e) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>('.case');
-    if (el && (e.key === 'Enter' || e.key === ' ')) {
+    if (!el) return;
+    const i = Number(el.dataset['i']);
+    const dep = DEPLACEMENTS[e.key];
+    if (dep) {
+      e.preventDefault();
+      viser(parcelleVoisine(i, dep, ouverte));
+    } else if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      const ouvertes = app.etat.parcelles.map((_, k) => k).filter(ouverte);
+      viser((e.key === 'Home' ? ouvertes[0] : ouvertes[ouvertes.length - 1]) ?? i);
+    } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       peinture = new Set();
-      appliquer(Number(el.dataset['i']));
+      appliquer(i);
       peinture = null;
     }
   });
 
+  // Un même objet peut être à la fois dans la caisse et dans le sac : la zone les distingue (focus clavier conservé du bon côté).
+  const dansZone = (zone: string, el: HTMLElement): HTMLElement => {
+    el.dataset['zone'] = zone;
+    return el;
+  };
+
   function ouvrirCaisse(): void {
     const m = ouvrirModale(app, { titre: 'Caisse d’expédition', classe: 'grande' });
-    const rendre = (): void => {
+    const rendre = (): void => conserverFocus(m.el, remplir);
+    const remplir = (): void => {
       const e = app.etat;
       const vendables = Object.entries(e.sac).filter(([k]) => {
         const o = objet(decoder(k).id);
@@ -200,10 +231,10 @@ export function vueFerme(app: App): Vue {
         h('p', { class: 'aide', text: 'Tout ce que tu déposes ici est vendu pendant la nuit. Touche un objet pour en déposer un ; garde ce qu’il faut pour le moulin !' }),
         h('div', { class: 'caisse-resume' }, h('span', { text: `Valeur de la caisse : ${valeurCaisse(e.caisse)} ` }), img('piece', 'mini-ico'), toutVendre),
         dedans.length ? h('h3', { class: 'sac-categorie', text: 'Dans la caisse (touche pour reprendre)' }) : null,
-        dedans.length ? h('div', { class: 'grille-objets' }, ...dedans.map(([k, n]) => caseObjet(k, n, () => { app.agir({ type: 'reprendre', cle: k }); rendre(); }))) : null,
+        dedans.length ? h('div', { class: 'grille-objets' }, ...dedans.map(([k, n]) => dansZone('caisse', caseObjet(k, n, () => { app.agir({ type: 'reprendre', cle: k }); rendre(); })))) : null,
         h('h3', { class: 'sac-categorie', text: 'Dans ton sac' }),
         vendables.length
-          ? h('div', { class: 'grille-objets' }, ...vendables.map(([k, n]) => caseObjet(k, n, () => { app.agir({ type: 'deposer', cle: k, n: 1 }); rendre(); })))
+          ? h('div', { class: 'grille-objets' }, ...vendables.map(([k, n]) => dansZone('sac', caseObjet(k, n, () => { app.agir({ type: 'deposer', cle: k, n: 1 }); rendre(); }))))
           : h('p', { class: 'vide', text: 'Rien à vendre pour l’instant.' }),
       ].filter((x): x is NonNullable<typeof x> => x !== null));
     };
@@ -221,6 +252,7 @@ export function vueFerme(app: App): Vue {
         const c = cases[i];
         if (!c) return;
         cache.classe(c.el, 'verrou', !p.debloquee);
+        cache.attr(c.el, 'aria-label', decrireParcelle(p, i));
         cache.classe(c.el, 'terre', p.labouree && !p.arrosee);
         cache.classe(c.el, 'humide', p.labouree && p.arrosee);
         cache.classe(c.el, 'mure', estMure(p.culture));
@@ -232,8 +264,9 @@ export function vueFerme(app: App): Vue {
         const ob = p.arroseur ? 'arroseur' : p.obstacle ? `obstacle_${p.obstacle}` : null;
         cache.classe(c.objet, 'cache', !ob);
         if (ob) cache.attr(c.objet, 'src', url(ob));
-        cache.attr(c.el, 'tabindex', p.debloquee ? '0' : '-1');
       });
+      if (!ouverte(caseClavier)) caseClavier = Math.max(0, e.parcelles.findIndex((p) => p.debloquee));
+      cases.forEach((c, i) => cache.attr(c.el, 'tabindex', i === caseClavier ? '0' : '-1'));
       const g = graineValide();
       if (memoire.outil === 'graines' && !g) memoire.outil = 'main';
       for (const [o, b] of boutonsOutils) {

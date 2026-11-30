@@ -10,6 +10,7 @@ import { SAISONS, JOURS_PAR_SAISON } from '../../core/types';
 import type { App } from '../app';
 import { img } from '../assets';
 import { h } from '../dom';
+import { conserverFocus } from '../focus';
 import { ouvrirModale } from '../modale';
 import { rangCoeurs } from './village';
 
@@ -32,6 +33,10 @@ export function ouvrirJournal(app: App, depart: Onglet = 'objectifs'): void {
   m.corps.append(onglets, contenu);
 
   function rendre(): void {
+    conserverFocus(m.el, remplir);
+  }
+
+  function remplir(): void {
     for (const b of onglets.children) b.classList.toggle('actif', (b as HTMLElement).dataset['onglet'] === courant);
     const e = app.etat;
     if (courant === 'objectifs') {

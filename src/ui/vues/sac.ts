@@ -3,6 +3,7 @@ import { decoder } from '../../core/sim/inventaire';
 import type { App } from '../app';
 import { img } from '../assets';
 import { h } from '../dom';
+import { conserverFocus } from '../focus';
 import { ouvrirModale, type Modale } from '../modale';
 import { afficherEvenements } from '../toasts';
 
@@ -43,7 +44,8 @@ export interface OptionsSac {
 export function ouvrirSac(app: App, o: OptionsSac = {}): Modale {
   const m = ouvrirModale(app, { titre: o.titre ?? 'Mon sac', classe: 'grande' });
   const detail = h('div', { class: 'sac-detail' });
-  const rendre = (): void => {
+  const rendre = (): void => conserverFocus(m.el, remplir);
+  const remplir = (): void => {
     m.corps.replaceChildren();
     const entrees = Object.entries(app.etat.sac).filter(([k]) => !o.filtre || o.filtre(decoder(k).id));
     if (entrees.length === 0) {

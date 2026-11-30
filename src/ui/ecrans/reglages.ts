@@ -40,7 +40,7 @@ export function ouvrirReglages(app: App): void {
       app.aller({ ecran: 'titre' });
     });
   });
-  const bTitre = h('button', { class: 'btn', type: 'button', text: 'Retour à l’écran titre' });
+  const bTitre = h('button', { class: 'btn', type: 'button', text: 'Retour à l’écran titre', 'data-test': 'retour-titre' });
   bTitre.addEventListener('click', () => {
     app.sauver();
     m.fermer();
