@@ -7,6 +7,7 @@ import type { App, Ecran, Route } from '../app';
 import { audio } from '../audio';
 import { img } from '../assets';
 import { auToucher, Cache, h } from '../dom';
+import { conserverFocus } from '../focus';
 import { creerHud } from '../hud';
 import { ouvrirModale } from '../modale';
 import { afficherEvenements, toast } from '../toasts';
@@ -126,6 +127,7 @@ export function ecranJeu(app: App, route: Route): Ecran {
       messages.length ? h('ul', { class: 'bilan-messages' }, ...messages) : null,
       ok,
     ].filter((x): x is NonNullable<typeof x> => x !== null));
+    ok.focus({ preventScroll: true });
   }
 
   // Événements narratifs : scènes de cœur, objectifs, chantiers.
@@ -170,7 +172,8 @@ export function ecranJeu(app: App, route: Route): Ecran {
     maj() {
       const e = app.etat;
       hud.maj();
-      vue?.maj();
+      // Les vues reconstruisent leurs boutons : au clavier, le focus reste sur le bouton qu'on vient d'utiliser.
+      conserverFocus(conteneur, () => vue?.maj());
       for (const [l, b] of boutonsNav) cache.classe(b, 'actif', l === lieu || (l === 'village' && lieu === 'boutique'));
       const obj = OBJECTIFS[e.objectif];
       cache.classe(objectif, 'cache', !obj || lieu === 'maison');

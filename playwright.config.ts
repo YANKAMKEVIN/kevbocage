@@ -13,9 +13,10 @@ export default defineConfig({
   reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: `http://localhost:${port}`, trace: 'off', actionTimeout: 8_000 },
   projects: [
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    // Le jeu au clavier se vérifie sur le profil ordinateur ; les cibles tactiles sur le profil téléphone.
+    { name: 'mobile', testIgnore: /clavier/, use: { ...devices['Pixel 7'] } },
     // Les gestes tactiles et la mesure de perf (processeur de téléphone ralenti) ne concernent que le profil téléphone.
-    { name: 'ordinateur', testIgnore: /tactile|perf/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    { name: 'ordinateur', testIgnore: /tactile|perf|cibles/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
   ],
   webServer: {
     command: `npx vite preview --port ${port} --strictPort`,

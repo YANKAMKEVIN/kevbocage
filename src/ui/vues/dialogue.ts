@@ -2,6 +2,7 @@ import { villageois } from '../../core/content/villageois';
 import type { App } from '../app';
 import { img } from '../assets';
 import { h } from '../dom';
+import { ouvrirCalque } from '../focus';
 
 /**
  * Bulle de dialogue avec portrait et texte qui s'écrit.
@@ -12,7 +13,7 @@ export function dialogue(app: App, portrait: string, nom: string, lignes: string
   const suite = h('span', { class: 'dialogue-suite', text: '▼' });
   const boite = h(
     'div',
-    { class: 'dialogue', role: 'dialog', 'data-test': 'dialogue' },
+    { class: 'dialogue', role: 'dialog', 'aria-modal': 'true', 'aria-label': nom, 'data-test': 'dialogue' },
     img(portrait, 'dialogue-portrait'),
     h('div', { class: 'dialogue-bulle panneau' }, h('strong', { class: 'dialogue-nom', text: nom }), texte, suite),
   );
@@ -48,6 +49,7 @@ export function dialogue(app: App, portrait: string, nom: string, lignes: string
     }
     index++;
     if (index >= lignes.length) {
+      liberer();
       fond.classList.add('sortie');
       window.setTimeout(() => fond.remove(), 200);
       fin?.();
@@ -56,6 +58,13 @@ export function dialogue(app: App, portrait: string, nom: string, lignes: string
     ecrire();
   };
   fond.addEventListener('click', avancer);
+  // Clavier : Entrée, Espace ou Échap font avancer le dialogue (une touche maintenue ne saute pas tout).
+  boite.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    if (!e.repeat) avancer();
+  });
+  const liberer = ouvrirCalque(boite, avancer);
   ecrire();
 }
 

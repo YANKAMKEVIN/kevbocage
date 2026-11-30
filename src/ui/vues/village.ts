@@ -5,6 +5,7 @@ import { coeurs, estAnniversaire, villageOuvert } from '../../core/sim/village';
 import type { App } from '../app';
 import { img, url } from '../assets';
 import { Cache, h } from '../dom';
+import { conserverFocus } from '../focus';
 import { ouvrirModale } from '../modale';
 import { afficherEvenements } from '../toasts';
 import { ouvrirSac } from './sac';
@@ -91,7 +92,8 @@ export function vueVillage(app: App, allerBoutique: () => void): Vue {
 
   function ouvrirCommandes(): void {
     const m = ouvrirModale(app, { titre: 'Tableau des commandes', classe: 'grande' });
-    const rendre = (): void => {
+    const rendre = (): void => conserverFocus(m.el, remplir);
+    const remplir = (): void => {
       const cmd = app.etat.commandes;
       m.corps.replaceChildren(
         h('p', { class: 'aide', text: 'Les villageois épinglent ici leurs demandes. Livre-les avant la date pour gagner des pièces et leur amitié.' }),

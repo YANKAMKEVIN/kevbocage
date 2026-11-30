@@ -150,3 +150,15 @@
 .titre-section { font-size: 28px; color: #fffaf0; text-shadow: 0 2px 0 var(--brun), 0 0 8px rgba(46, 34, 54, 0.6); margin: 8px 4px 10px; }
 .bandeau { position: absolute; left: 30px; right: 30px; top: 230px; padding: 14px 22px; font-size: 20px; text-align: center; z-index: 2; }
 .pastille:not(:empty) { position: absolute; top: -8px; right: -8px; min-width: 34px; height: 34px; border-radius: 17px; background: var(--terracotta); color: #fff; font-size: 20px; display: grid; place-items: center; border: 3px solid var(--brun); }
+
+/* Focus clavier : anneau miel bien visible sur le papier comme sur les décors. */
+:focus-visible { outline: 5px solid var(--miel); outline-offset: 3px; }
+/* Les fenêtres reçoivent le focus à l'ouverture : pas d'anneau autour de tout le panneau. */
+.modale:focus, .dialogue:focus { outline: none; }
+
+/*
+ * Cibles tactiles : au moins 44 px réels sur un téléphone courant (Pixel 7 : la scène de 720 px
+ * est réduite à 0,57), soit 78 px dans la scène. Vérifié par e2e/cibles.spec.ts.
+ */
+.btn, .btn.petit, .lieu-bouton, .objectif, .bascule, .onglet { min-height: 78px; }
+.modale-croix { width: 80px; height: 80px; top: -22px; right: -22px; }
