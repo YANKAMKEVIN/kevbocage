@@ -15,8 +15,8 @@ export default defineConfig({
   projects: [
     // Le jeu au clavier se vérifie sur le profil ordinateur ; les cibles tactiles sur le profil téléphone.
     { name: 'mobile', testIgnore: /clavier/, use: { ...devices['Pixel 7'] } },
-    // Les gestes tactiles et la mesure de perf (processeur de téléphone ralenti) ne concernent que le profil téléphone.
-    { name: 'ordinateur', testIgnore: /tactile|perf|cibles/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    // Les gestes tactiles, la mesure de perf (processeur de téléphone ralenti) et la grille mobile ne concernent que le profil téléphone.
+    { name: 'ordinateur', testIgnore: /tactile|perf|cibles|grille/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
   ],
   webServer: {
     command: `npx vite preview --port ${port} --strictPort`,

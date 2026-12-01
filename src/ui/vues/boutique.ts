@@ -88,7 +88,7 @@ export function vueBoutique(app: App): Vue {
     const e = app.etat;
     const ext = EXTENSIONS[e.extensions];
     const res: HTMLElement[] = [h('p', { class: 'aide', text: 'Monsieur Gaspard peut te céder les terres voisines de la ferme. Il faut aussi du bois pour les clôtures.' })];
-    if (!ext) res.push(h('p', { class: 'vide', text: 'Toutes les terres sont à toi. Félicitations !' }));
+    if (!ext) res.push(h('p', { class: 'vide panneau-mini', text: 'Toutes les terres sont à toi. Félicitations !' }));
     else res.push(article('tuile_herbe', ext.nom, `${ext.bois} bois · tu en as ${compter(e.sac, 'bois')}${ext.requis ? ' · après les fondations du moulin' : ''}`, `${ext.pieces}`, { type: 'extension' }, 'extension'));
     return res;
   }

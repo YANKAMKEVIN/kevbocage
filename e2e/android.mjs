@@ -1,8 +1,8 @@
 /**
  * Parcours complet de l'appli Android de Clos-Fleuri sur un vrai Android (émulateur de la CI ou
  * téléphone branché en USB) : installation, démarrage, polices embarquées, pont natif, options au
- * doigt, nouvelle partie (lettre d'Odile, arrivée), dialogue de Biscotte avancé par le bouton retour,
- * parcelle travaillée au doigt, déplacement au village, sac, arrière-plan (partie enregistrée),
+ * doigt, nouvelle partie (lettre d'Odile, arrivée), main fantôme sur la première parcelle (touchée « à travers »
+ * la main, qui disparaît), parcelle travaillée au doigt, déplacement au village, sac, arrière-plan (partie enregistrée),
  * retour à l'écran titre, paysage, cadence d'images, puis sortie de l'appli.
  *
  * Lancer : npm run mobile:test -- [chemin/vers/app.apk]
@@ -71,9 +71,16 @@ try {
   await toucherVers(page, '[data-test=nouvelle-partie]', "nouvelle partie au toucher : lettre d'Odile", route, 'intro');
   await shot('2-lettre');
   await toucherVers(page, '[data-test=arriver]', 'arrivée à la ferme au toucher', route, 'jeu:ferme');
-  await until(page, 'Biscotte se présente', () => !!document.querySelector('.dialogue-fond'), 8000);
-  const dialogues = await passerDialoguesAuRetour(page);
-  check(dialogues > 0 && (await page.evaluate(() => window.__kevbocage.route() === 'jeu:ferme')), `dialogue de Biscotte avancé au bouton retour (${dialogues} retours), la partie reste ouverte`);
+  // Premier geste guidé : la main fantôme désigne une parcelle ; on la touche à travers la main, qui disparaît.
+  const mainVisible = () => !!document.querySelector('[data-test=main-fantome]:not(.cache)');
+  check(await until(page, 'la main fantôme désigne une parcelle', mainVisible, 8000), 'main fantôme affichée à l\'arrivée (aucun dialogue avant le premier geste)');
+  const cible = await page.evaluate(() => Number(document.querySelector('.case.guide-cible')?.dataset.i ?? -1));
+  for (let k = 0; k < 3 && cible >= 0 && !(await page.evaluate((i) => window.__kevbocage.etat().parcelles[i].labouree, cible)); k++) {
+    await tapOn(page, '.case.guide-cible');
+    await sleep(900);
+  }
+  const guide = await page.evaluate((i) => ({ labouree: i >= 0 && window.__kevbocage.etat().parcelles[i].labouree, main: !!document.querySelector('[data-test=main-fantome]:not(.cache)') }), cible);
+  if (!check(guide.labouree && !guide.main, `premier geste à travers la main : parcelle labourée, main disparue (${JSON.stringify(guide)})`)) await diag('guide');
 
   // Une parcelle travaillée au doigt (les obstacles sont tirés au hasard : on touche jusqu'à la terre labourée).
   for (let k = 0; k < 4 && !(await page.evaluate(() => window.__kevbocage.etat().parcelles[0].labouree)); k++) {

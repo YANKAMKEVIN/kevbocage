@@ -47,6 +47,9 @@ function genererCommande(etat: EtatJeu): void {
   etat.commandes.push({ id: etat.prochaineCommande++, villageois: villageoisId, objet: id, quantite, recompense, expire: etat.jour + 3 });
 }
 
+/** Message de la nuit quand le joueur a veillé au-delà de l'heure limite (repris par le bilan du matin). */
+export const MESSAGE_EVANOUI = 'Biscotte t’a retrouvé·e endormi·e dehors et t’a ramené·e au lit…';
+
 /** Passe la nuit : vente, croissance, météo, machines, animaux, commandes. */
 export function dormir(etat: EtatJeu): Resultat {
   const ev: Evenement[] = [{ type: 'son', nom: 'dodo' }];
@@ -123,7 +126,7 @@ export function dormir(etat: EtatJeu): Resultat {
   etat.cueillettesDuJour = 0;
   etat.heure = HEURE_REVEIL;
   etat.energie = evanoui ? Math.round(ENERGIE_MAX * 0.6) : ENERGIE_MAX;
-  if (evanoui) ev.push({ type: 'message', texte: 'Biscotte t’a retrouvé·e endormi·e dehors et t’a ramené·e au lit…' });
+  if (evanoui) ev.push({ type: 'message', texte: MESSAGE_EVANOUI });
 
   if (!etat.festinVu && Object.values(etat.chantiers).every((c) => c.fini)) {
     etat.festinVu = true;

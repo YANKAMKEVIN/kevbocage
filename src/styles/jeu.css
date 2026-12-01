@@ -10,14 +10,14 @@
 
 /* HUD */
 .hud { position: absolute; top: 14px; left: 14px; right: 14px; z-index: 20; display: flex; gap: 10px; align-items: flex-start; }
-.hud-date { padding: 8px 16px; min-width: 214px; }
+.hud-date { padding: 8px 14px; min-width: 206px; }
 .hud-ligne { display: flex; align-items: center; gap: 8px; }
 .hud-saison { font: 700 26px var(--titre); }
 .hud-jour { font-size: 17px; color: var(--brun-clair); }
 .hud-meteo { width: 38px; height: 38px; object-fit: contain; }
 .hud-heure { font: 700 24px var(--titre); font-variant-numeric: tabular-nums; }
-.hud-niveau { font-size: 15px; color: var(--prairie); margin-left: auto; }
-.hud.tard .hud-heure { color: var(--terracotta); animation: battement 1s infinite; }
+.hud-niveau { font-size: 15px; color: var(--prairie-fonce); margin-left: auto; }
+.hud.tard .hud-heure { color: var(--terracotta-fonce); animation: battement 1s infinite; }
 .hud-ressources { display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .hud-pieces, .hud-energie { display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 6px; height: 46px; }
 .hud-ico { width: 38px; height: 38px; object-fit: contain; }
@@ -28,7 +28,7 @@
 .hud-energie-n { font: 700 20px var(--titre); min-width: 38px; text-align: right; }
 .hud-boutons { display: flex; gap: 6px; }
 .hud-bouton {
-  width: 78px; height: 98px; border: 3px solid var(--brun); border-radius: 18px; background: linear-gradient(180deg, var(--papier), var(--creme));
+  width: 88px; height: 98px; border: 3px solid var(--brun); border-radius: 18px; background: linear-gradient(180deg, var(--papier), var(--creme));
   box-shadow: 0 4px 0 rgba(90, 59, 42, 0.3); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 14px; padding: 4px;
 }
 .hud-bouton:active { transform: translateY(3px); box-shadow: none; }
@@ -96,7 +96,7 @@
 }
 .caisse-img { width: 60px; height: 60px; object-fit: contain; }
 .caisse-nom { font-size: 16px; }
-.caisse-n:not(:empty) { position: absolute; top: -10px; right: -10px; min-width: 36px; height: 36px; border-radius: 18px; background: var(--terracotta); color: #fff; display: grid; place-items: center; border: 3px solid var(--brun); font-size: 18px; }
+.caisse-n:not(:empty) { position: absolute; top: -10px; right: -10px; min-width: 36px; height: 36px; border-radius: 18px; background: var(--terracotta); color: #fffaf0; display: grid; place-items: center; border: 3px solid var(--brun); font-size: 18px; }
 .caisse-resume { display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 10px 14px; border-radius: 16px; background: rgba(242, 181, 68, 0.25); }
 
 .barre-outils { position: absolute; left: 14px; right: 14px; bottom: 138px; height: 120px; z-index: 10; display: flex; gap: 6px; padding: 8px; border-radius: 28px; }
@@ -112,10 +112,40 @@
 /* Voile de nuit et bilan */
 .voile-nuit { position: absolute; inset: 0; z-index: 70; display: grid; place-items: center; background: #1c1630; color: #f6ebd3; font: 600 44px var(--titre); animation: fondu 0.8s ease; transition: opacity 0.7s; }
 .voile-nuit.fin { opacity: 0; }
-.bilan-date { text-align: center; font: 600 26px var(--titre); color: var(--brun-clair); }
 .bilan-ligne { display: flex; align-items: center; gap: 14px; margin: 10px 0; }
-.bilan-messages { padding-left: 24px; font-size: 19px; color: var(--brun-clair); }
+/* Fiche du matin : ancrée pour que son bouton de relance tombe sous le pouce (75,5 % de la hauteur). */
+.modale.bilan { position: absolute; left: 80px; bottom: calc(24.5% - 87px); }
+.modale.bilan.rate .modale-titre { color: var(--terracotta-fonce); }
+.bilan-lignes { min-height: 300px; }
+.bilan-date { justify-content: center; font: 600 26px var(--titre); color: var(--brun-clair); }
+.bilan-message { padding-left: 66px; font-size: 19px; color: var(--brun-clair); }
+.bilan-recompense { padding: 8px 12px; border-radius: 16px; background: rgba(242, 181, 68, 0.3); border: 2px dashed var(--brun-clair); }
+.bilan-recompense .mini-ico { border-radius: 50%; background: var(--miel); border: 2px solid var(--brun); object-fit: cover; }
 .bilan .btn { width: 100%; margin-top: 10px; }
+
+/*
+ * Premier geste guidé : la parcelle désignée reste éclairée, tout le reste s'assombrit.
+ * On assombrit avec filter (et non opacity) : une animation d'entrée en « both » écraserait opacity.
+ * Rien n'est bloqué : toucher une autre parcelle ou un bouton marche toujours.
+ */
+.case, .decor, .barre-outils, .bouton-caisse, .nav, .hud { transition: filter 0.3s ease; }
+.ecran-jeu.guidage :is(.decor, .barre-outils, .bouton-caisse, .nav, .hud) { filter: brightness(0.55) saturate(0.7); }
+.ecran-jeu.guidage .case:not(.guide-cible) { filter: brightness(0.5) saturate(0.6); }
+.ecran-jeu.guidage .case.guide-cible { z-index: 2; box-shadow: 0 0 0 5px #fff6dc, 0 0 0 10px var(--miel), 0 0 34px 14px rgba(255, 228, 138, 0.95); }
+/* Un anneau bat autour de la parcelle (transform et opacity seulement) ; la parcelle, elle, ne bouge pas : sa zone de toucher reste fixe. */
+.ecran-jeu.guidage .case.guide-cible::after { content: ''; position: absolute; inset: -12px; border-radius: 26px; border: 6px solid #fff6dc; pointer-events: none; animation: cible 1.3s ease-out infinite; }
+@keyframes cible { from { transform: scale(0.92); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+.main-fantome {
+  position: absolute; z-index: 3; width: 112px; height: 140px; pointer-events: none;
+  /* le bout de l'index (47 % ; 10 % du dessin) se pose au centre de la parcelle désignée */
+  left: calc(var(--gx, 0.5) * 100% - 52px); top: calc(var(--gy, 0.5) * 100% - 14px);
+  filter: drop-shadow(0 6px 4px rgba(46, 34, 54, 0.5));
+  animation: main-tape 1.3s ease-in-out infinite;
+}
+.main-ondes { animation: main-ondes 1.3s ease-in-out infinite; }
+@keyframes main-tape { 0%, 100% { transform: translate(16px, 26px); } 45%, 62% { transform: translate(0, 0) scale(0.95); } }
+@keyframes main-ondes { 0%, 35%, 80%, 100% { opacity: 0; } 50%, 62% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .main-fantome, .main-ondes, .ecran-jeu.guidage .case.guide-cible::after { animation: none; } }
 
 /* Appli Android : pas de fondu « multiply » sur toute la scène (coûteux sur téléphone) ; une teinte un peu plus légère à la place. */
 .natif .teinte { mix-blend-mode: normal; opacity: 0.75; }

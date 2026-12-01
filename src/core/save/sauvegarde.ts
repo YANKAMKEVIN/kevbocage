@@ -1,6 +1,6 @@
 /**
  * Sauvegarde versionnée et robuste.
- * - Schéma versionné avec migrations successives (v1 → v2 → v3).
+ * - Schéma versionné avec migrations successives (v1 → v2 → v3 → v4).
  * - Enveloppe avec somme de contrôle : une écriture tronquée ou modifiée est détectée.
  * - Copie de secours tournante : si la principale est illisible, on repart de la précédente.
  * - Validation stricte champ par champ (validation.ts).
@@ -9,7 +9,7 @@
 import type { EtatJeu } from '../types';
 import { booleen, entier, estObjet, validerPartie, type Brut } from './validation';
 
-export const VERSION_SAUVEGARDE = 3;
+export const VERSION_SAUVEGARDE = 4;
 export const CLE_PRINCIPALE = 'kevbocage.sauvegarde';
 export const CLE_SECOURS = 'kevbocage.sauvegarde.secours';
 /** Une principale illisible (version future, corruption) est mise de côté ici au lieu d'être écrasée. */
@@ -27,6 +27,8 @@ export interface Sauvegarde {
   partie: EtatJeu | null;
   reglages: Reglages;
   introVue: boolean;
+  /** Le premier geste guidé (main fantôme sur une parcelle) a été fait : la main ne revient plus. */
+  guideFait: boolean;
   creeLe: number;
   majLe: number;
 }
@@ -43,6 +45,7 @@ export function sauvegardeNeuve(maintenant = Date.now()): Sauvegarde {
     partie: null,
     reglages: { musique: true, sons: true, vibrations: true, vitesseTexte: 1 },
     introVue: false,
+    guideFait: false,
     creeLe: maintenant,
     majLe: maintenant,
   };
@@ -63,6 +66,7 @@ export function somme(t: string): string {
  * v1 (prototype) : { v: 1, argent, jour, champs: [{ etat: 'herbe'|'terre'|'eau', plante?, age? }], sac }
  * v2 : renommage argent → pieces, champs → parcelles (objets complets), réglages séparés.
  * v3 : partie imbriquée dans une enveloppe { partie, reglages, introVue } (animaux, machines, relations…).
+ * v4 : drapeau guideFait (premier geste guidé). Un joueur déjà arrivé à la ferme (introVue) ne revoit pas la main.
  */
 const MIGRATIONS: Record<number, (d: Brut) => Brut> = {
   1: (d) => {
@@ -91,6 +95,7 @@ const MIGRATIONS: Record<number, (d: Brut) => Brut> = {
     const { musique, version: _v, ...partie } = d;
     return { version: 3, partie, reglages: { musique: booleen(musique, true) }, introVue: true, creeLe: Date.now(), majLe: Date.now() };
   },
+  3: (d) => ({ ...d, version: 4, guideFait: booleen(d['introVue'], false) }),
 };
 
 export function migrer(d: Brut): Brut {
@@ -120,6 +125,7 @@ export function valider(d: Brut, maintenant = Date.now()): Sauvegarde {
       vitesseTexte: entier(r['vitesseTexte'], 1, 1, 2),
     },
     introVue: booleen(d['introVue'], false),
+    guideFait: booleen(d['guideFait'], false),
     creeLe: entier(d['creeLe'], maintenant, 0, Number.MAX_SAFE_INTEGER),
     majLe: entier(d['majLe'], maintenant, 0, Number.MAX_SAFE_INTEGER),
   };

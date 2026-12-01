@@ -38,7 +38,14 @@ export function ouvrirModale(app: App, o: OptionsModale = {}): Modale {
   };
   if (o.fermable !== false) {
     const croix = h('button', { class: 'modale-croix', type: 'button', 'aria-label': 'Fermer', text: '✕' });
-    croix.addEventListener('click', () => {
+    // Une fenêtre s'ouvre dès l'appui (pointerdown) : si la croix apparaît sous le doigt, le clic du relâchement
+    // ne doit pas la refermer aussitôt. La croix n'obéit qu'à un appui commencé sur elle (ou au clavier : detail 0).
+    let appuyee = false;
+    croix.addEventListener('pointerdown', () => {
+      appuyee = true;
+    });
+    croix.addEventListener('click', (e) => {
+      if (e.detail !== 0 && !appuyee) return;
       audio.jouer('clic');
       fermer();
     });

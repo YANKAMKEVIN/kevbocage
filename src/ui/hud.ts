@@ -3,6 +3,7 @@ import { niveauDe } from '../core/sim/regles';
 import { ENERGIE_MAX } from '../core/types';
 import type { App } from './app';
 import { img } from './assets';
+import { creerCompteur } from './compteur';
 import { Cache, h } from './dom';
 
 export interface Hud {
@@ -20,6 +21,7 @@ export function creerHud(app: App, actions: { sac(): void; journal(): void; regl
   const energieBarre = h('div', { class: 'hud-energie-barre' });
   const energieN = h('span', { class: 'hud-energie-n' });
   const niveau = h('span', { class: 'hud-niveau' });
+  const compteur = creerCompteur(pieces);
 
   const bouton = (cle: string, label: string, fn: () => void, test: string): HTMLButtonElement => {
     const b = h('button', { class: 'hud-bouton', type: 'button', 'aria-label': label, 'data-test': test }, img(cle, 'hud-bouton-img'), h('span', { text: label }));
@@ -50,7 +52,7 @@ export function creerHud(app: App, actions: { sac(): void; journal(): void; regl
       cache.attr(meteo, 'src', img(e.meteo).src);
       cache.texte(heure, formatHeure(e.heure));
       cache.texte(niveau, `Niv. ${niveauDe(e.xp)}`);
-      cache.texte(pieces, e.pieces.toLocaleString('fr-FR'));
+      compteur.viser(e.pieces);
       cache.style(energieBarre, '--ratio', String(e.energie / ENERGIE_MAX));
       cache.texte(energieN, String(e.energie));
       cache.classe(el, 'fatigue', e.energie < 20);

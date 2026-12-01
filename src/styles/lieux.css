@@ -13,7 +13,7 @@
 .villageois-plaque strong { font: 600 20px var(--titre); white-space: nowrap; }
 .villageois-plaque small { font-size: 14px; color: var(--brun-clair); }
 .villageois-plaque .coeur-img { width: 16px; height: 16px; }
-.villageois-etat:not(:empty) { position: absolute; top: 6px; right: 14px; min-width: 46px; height: 46px; padding: 0 8px; border-radius: 23px; background: var(--papier); border: 3px solid var(--brun); display: grid; place-items: center; font: 700 24px var(--titre); color: var(--terracotta); animation: flotte 2s ease-in-out infinite; }
+.villageois-etat:not(:empty) { position: absolute; top: 6px; right: 14px; min-width: 46px; height: 46px; padding: 0 8px; border-radius: 23px; background: var(--papier); border: 3px solid var(--brun); display: grid; place-items: center; font: 700 24px var(--titre); color: var(--terracotta-fonce); animation: flotte 2s ease-in-out infinite; }
 @keyframes flotte { 50% { transform: translateY(-6px); } }
 .fiche-entete { display: flex; gap: 18px; align-items: center; }
 .fiche-entete .modale-titre { text-align: left; margin: 0; }
@@ -32,7 +32,7 @@
 .vendeur-portrait { width: 200px; height: 200px; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(46, 34, 54, 0.35)); }
 .vue-boutique .onglets { position: absolute; top: 300px; left: 200px; right: 10px; z-index: 3; justify-content: flex-start; }
 .boutique-contenu { position: absolute; top: 420px; left: 20px; right: 20px; bottom: 140px; overflow-y: auto; z-index: 2; padding: 6px; overscroll-behavior: contain; }
-.boutique-contenu .sac-categorie, .atelier-defile .sac-categorie { color: #fffaf0; text-shadow: 0 2px 0 var(--brun), 0 0 6px rgba(46, 34, 54, 0.7); border-color: rgba(255, 250, 240, 0.5); }
+.boutique-contenu .sac-categorie, .atelier-defile .sac-categorie { display: table; color: #fffaf0; background: var(--plaque); padding: 2px 18px; border-radius: 14px; border: none; }
 .boutique-contenu .aide { background: rgba(251, 244, 228, 0.92); padding: 12px 16px; border-radius: 16px; border: 3px solid var(--brun); color: var(--brun); }
 .article { display: flex; align-items: center; gap: 14px; padding: 8px 14px; margin-bottom: 10px; }
 .article-img { width: 76px; height: 76px; object-fit: contain; }
@@ -47,7 +47,7 @@
 .foret-actions { position: absolute; left: 30px; right: 30px; top: 470px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; z-index: 2; }
 .foret-carte { display: flex; flex-direction: column; align-items: center; padding: 16px 12px; gap: 6px; transition: transform 0.1s; }
 .foret-carte:active { transform: scale(0.96); }
-.foret-carte.grise { filter: grayscale(0.8); opacity: 0.7; }
+.foret-carte.grise { filter: grayscale(0.8); border-style: dashed; }
 .foret-img { width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0 6px 4px rgba(46, 34, 54, 0.3)); }
 .foret-carte strong { font: 600 26px var(--titre); }
 .foret-carte small { font-size: 16px; color: var(--brun-clair); text-align: center; }
@@ -73,35 +73,42 @@
 .machine.prete { background: linear-gradient(180deg, #fff6d8, #fbe3a2); animation: flotte 1.6s ease-in-out infinite; }
 .machine-sortie { position: absolute; top: -12px; right: -8px; width: 54px; height: 54px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3)); }
 .recette { display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 10px; }
-.recette.inconnue { opacity: 0.6; }
+.recette.inconnue { border-style: dashed; background: #e9dcc3; box-shadow: none; }
+.recette.inconnue .recette-img { filter: grayscale(1); opacity: 0.6; }
 .recette-img { width: 82px; height: 82px; object-fit: contain; }
 .recette-texte { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .recette-texte strong { font: 600 22px var(--titre); }
 .recette-texte small { font-size: 15px; color: var(--brun-clair); }
 .ingredients { display: flex; gap: 12px; flex-wrap: wrap; }
+/* Il manque / c'est bon : rouge terre ou vert, et une coche quand c'est bon (jamais la couleur seule). */
 .ingredient { display: flex; align-items: center; gap: 2px; font-size: 17px; color: var(--terracotta-fonce); }
-.ingredient.ok { color: var(--prairie); }
-.vue-atelier .aide { color: #fffaf0; text-shadow: 0 1px 0 var(--brun), 0 0 6px rgba(46, 34, 54, 0.7); }
+.ingredient.ok { color: var(--prairie-fonce); }
+.ingredient.ok::after { content: '✓'; margin-left: 3px; }
+.vue-atelier .aide { display: table; color: #fffaf0; background: var(--plaque); padding: 4px 16px; border-radius: 14px; }
 
 /* Moulin */
 .moulin-progres { position: absolute; top: 230px; left: 60px; right: 60px; z-index: 2; padding: 10px 18px; border-radius: 20px; background: rgba(251, 244, 228, 0.94); border: 3px solid var(--brun); display: flex; flex-direction: column; gap: 6px; text-align: center; font: 600 22px var(--titre); }
 .chantiers { position: absolute; left: 20px; right: 20px; top: 560px; bottom: 140px; overflow-y: auto; z-index: 2; display: flex; flex-direction: column; gap: 12px; padding: 4px; }
 .chantier { padding: 14px 18px; border-radius: 22px; }
 .chantier.fini { background: linear-gradient(180deg, #eef6e6, #d7e8c8); }
-.chantier.ferme { opacity: 0.75; }
+.chantier.ferme { border-style: dashed; background: #e9dcc3; }
+.chantier.ferme .besoin-img { filter: grayscale(1); }
 .chantier-entete { display: flex; justify-content: space-between; align-items: center; }
 .chantier-entete strong { font: 600 26px var(--titre); }
 .chantier small { display: block; font-size: 16px; color: var(--brun-clair); }
 .besoins { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
 .besoin { display: flex; align-items: center; gap: 4px; padding: 4px 10px 4px 4px; border-radius: 14px; background: rgba(90, 59, 42, 0.08); font-size: 18px; }
 .besoin.pret { background: rgba(242, 181, 68, 0.35); }
-.besoin.ok { background: rgba(95, 154, 78, 0.25); color: var(--prairie); }
+.besoin.ok { background: #e6f0dc; color: var(--prairie-fonce); }
+.besoin.ok::after { content: '✓'; }
+.besoin.pret { outline: 2px dashed var(--brun-clair); outline-offset: -2px; }
 .besoin-img { width: 40px; height: 40px; object-fit: contain; }
-.tampon { padding: 4px 14px; border: 3px solid var(--prairie); border-radius: 10px; color: var(--prairie); font: 700 20px var(--titre); transform: rotate(-6deg); }
+.tampon { padding: 4px 14px; border: 3px solid var(--prairie-fonce); border-radius: 10px; color: var(--prairie-fonce); font: 700 20px var(--titre); transform: rotate(-6deg); }
 .chantier-recompense { font-style: italic; }
 
 /* Maison */
-.maison-carte { position: absolute; left: 60px; right: 60px; bottom: 170px; padding: 26px; z-index: 2; display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; font-size: 21px; }
+/* Le bouton « Dormir » tombe sous le pouce (75,5 % de la hauteur), comme tout bouton principal. */
+.maison-carte { position: absolute; left: 60px; right: 60px; bottom: calc(24.5% - 83px); padding: 26px; z-index: 2; display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; font-size: 21px; }
 .maison-meteo { display: flex; align-items: center; gap: 12px; }
 
 /* Dialogue */
@@ -111,14 +118,15 @@
 .dialogue-bulle { flex: 1; min-height: 200px; padding: 24px 28px 34px; font-size: 24px; line-height: 1.35; }
 .dialogue-nom { display: inline-block; margin: -44px 0 10px 200px; padding: 4px 18px; border: 3px solid var(--brun); border-radius: 14px; background: var(--miel); font: 600 22px var(--titre); }
 .dialogue-texte { margin: 0; white-space: pre-line; }
-.dialogue-suite { position: absolute; right: 26px; bottom: 10px; opacity: 0; color: var(--terracotta); }
+.dialogue-suite { position: absolute; right: 26px; bottom: 10px; opacity: 0; color: var(--terracotta-fonce); }
 .dialogue-suite.visible { opacity: 1; animation: flotte 1s infinite; }
 
 /* Journal */
 .journal-contenu { font-size: 20px; }
 .ligne-objectif { display: flex; gap: 12px; align-items: center; padding: 8px 4px; border-bottom: 2px dotted rgba(138, 98, 73, 0.25); }
-.ligne-objectif.fait { color: var(--prairie); }
-.ligne-objectif.futur { opacity: 0.5; }
+.ligne-objectif.fait { color: var(--prairie-fonce); }
+.ligne-objectif.futur { color: var(--brun-clair); }
+.ligne-objectif.futur .puce { border-style: dashed; }
 .ligne-objectif.courant { font-weight: 800; }
 .puce { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; border: 3px solid currentColor; font-size: 16px; }
 .ami { display: flex; gap: 12px; align-items: center; padding: 8px 12px; margin-bottom: 10px; }
@@ -127,8 +135,12 @@
 .ami-gouts { display: flex; align-items: center; gap: 4px; }
 .calendrier { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .jour-cal { position: relative; aspect-ratio: 1; border-radius: 14px; border: 3px solid var(--brun); background: var(--papier); display: grid; place-items: center; font: 600 22px var(--titre); }
-.jour-cal.passe { opacity: 0.45; }
-.jour-cal.aujourdhui { background: var(--miel); }
+/* Jour passé : papier terne et bord pointillé ; aujourd'hui : fond miel et double bord (pas la couleur seule). */
+.jour-cal.passe { background: #e9dcc3; border-style: dashed; color: var(--brun-clair); }
+.jour-cal.passe .cal-portrait { opacity: 0.5; }
+.jour-cal.aujourdhui { background: var(--miel); box-shadow: inset 0 0 0 3px var(--papier), inset 0 0 0 6px var(--brun); }
 .cal-portrait { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; opacity: 0.85; }
 .cal-saison { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
 .cal-saison strong { width: 130px; }
+
+.journal-lettre { padding: 16px 20px; border-radius: 16px; background: linear-gradient(180deg, #fffaf0, #f3e4c4); border: 1px solid rgba(138, 98, 73, 0.4); font-size: 20px; white-space: pre-line; }

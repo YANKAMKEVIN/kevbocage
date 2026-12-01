@@ -44,7 +44,7 @@ export async function nouvellePartie(page: Page): Promise<void> {
   await page.click('[data-test=nouvelle-partie]');
   await page.click('[data-test=arriver]');
   await expect(page.locator('[data-test=grille]')).toBeVisible();
-  // Biscotte se présente une demi-seconde après l'arrivée.
-  await expect(page.locator('[data-test=dialogue]')).toBeVisible();
+  // Plus de dialogue à l'arrivée : la main fantôme désigne la première parcelle (deux touchers avant de jouer).
+  await expect(page.locator('[data-test=main-fantome]')).toBeVisible();
   await passerDialogues(page);
 }

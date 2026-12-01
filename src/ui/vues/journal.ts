@@ -1,4 +1,5 @@
 import { CULTURES } from '../../core/content/cultures';
+import { LETTRE_ENTIERE } from '../../core/content/lettre';
 import { CHANTIERS } from '../../core/content/moulin';
 import { OBJECTIFS } from '../../core/content/objectifs';
 import { objet } from '../../core/content/objets';
@@ -78,6 +79,8 @@ export function ouvrirJournal(app: App, depart: Onglet = 'objectifs'): void {
         h('p', { text: `Récoltes : ${e.stats.recoltes} · Pièces gagnées : ${e.stats.piecesGagnees.toLocaleString('fr-FR')}` }),
         h('p', { text: `Cadeaux offerts : ${e.stats.cadeaux} · Commandes livrées : ${e.stats.commandes} · Objets fabriqués : ${e.stats.objetsFabriques}` }),
         h('p', { text: `Animaux : ${e.animaux.map((a) => a.nom).join(', ') || 'aucun pour l’instant'}` }),
+        h('h3', { class: 'sac-categorie', text: 'La lettre de tante Odile' }),
+        h('div', { class: 'journal-lettre' }, ...LETTRE_ENTIERE.map((p) => h('p', { text: p }))),
       );
     }
   }

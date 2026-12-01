@@ -5,14 +5,16 @@ import { saisonDu } from '../../core/sim/calendrier';
 import { estMure, stade } from '../../core/sim/ferme';
 import { compter, decoder } from '../../core/sim/inventaire';
 import { valeurCaisse } from '../../core/sim/temps';
+import { CONSEIL_APRES_GESTE, guidage, premierGesteFait } from '../../core/guide/guide';
 import { COTE_GRILLE, type Parcelle } from '../../core/types';
 import type { App } from '../app';
 import { img, url } from '../assets';
 import { auToucher, Cache, h } from '../dom';
 import { conserverFocus } from '../focus';
+import { creerMainFantome, placerGuide } from '../guide';
 import { ouvrirModale } from '../modale';
 import { centreScene } from '../position';
-import { afficherEvenements } from '../toasts';
+import { afficherEvenements, toast } from '../toasts';
 import { caseObjet, ouvrirSac } from './sac';
 import { DEPLACEMENTS, decrireParcelle, parcelleVoisine } from './parcelle';
 import type { Vue } from './vue';
@@ -47,6 +49,9 @@ export function vueFerme(app: App): Vue {
     cases.push({ el, plante, objet: ob });
     grille.append(el);
   }
+  // Premier geste guidé : la main fantôme désigne une parcelle, sans prendre les touchers.
+  const main = creerMainFantome();
+  grille.append(main);
 
   // Barre d'outils
   const boutonsOutils = new Map<Outil, HTMLButtonElement>();
@@ -136,6 +141,10 @@ export function vueFerme(app: App): Vue {
       return;
     }
     const r = app.agir(a);
+    if (!app.sauvegarde.guideFait && premierGesteFait(a, r)) {
+      app.terminerGuide();
+      toast(app, CONSEIL_APRES_GESTE, 'conseil');
+    }
     const c = cases[i];
     if (!c) return;
     const pos = centreScene(app, c.el);
@@ -172,7 +181,8 @@ export function vueFerme(app: App): Vue {
   window.addEventListener('pointerup', fin);
   window.addEventListener('pointercancel', fin);
   // Clavier : la grille ne compte qu'un arrêt de tabulation ; les flèches passent d'une parcelle ouverte à l'autre.
-  let caseClavier = 0;
+  // Au clavier aussi, on arrive d'abord sur la parcelle que la main désigne.
+  let caseClavier = guidage(app.sauvegarde.guideFait, app.etat)?.parcelle ?? 0;
   const ouverte = (i: number): boolean => !!app.etat.parcelles[i]?.debloquee;
   const viser = (i: number): void => {
     caseClavier = i;
@@ -265,6 +275,7 @@ export function vueFerme(app: App): Vue {
         cache.classe(c.objet, 'cache', !ob);
         if (ob) cache.attr(c.objet, 'src', url(ob));
       });
+      placerGuide(main, cases.map((c) => c.el), guidage(app.sauvegarde.guideFait, e));
       if (!ouverte(caseClavier)) caseClavier = Math.max(0, e.parcelles.findIndex((p) => p.debloquee));
       cases.forEach((c, i) => cache.attr(c.el, 'tabindex', i === caseClavier ? '0' : '-1'));
       const g = graineValide();

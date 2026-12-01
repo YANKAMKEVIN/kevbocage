@@ -15,7 +15,7 @@ export function vueMaison(app: App, dormir: () => void): Vue {
     el,
     maj() {
       const e = app.etat;
-      const b = h('button', { class: 'btn primaire grand', type: 'button', text: 'Dormir jusqu’à demain', 'data-test': 'dormir' });
+      const b = h('button', { class: 'btn primaire principal', type: 'button', text: 'Dormir jusqu’à demain', 'data-test': 'dormir' });
       b.addEventListener('click', dormir);
       carte.replaceChildren(
         h('h2', { class: 'modale-titre', text: 'La maison d’Odile' }),
