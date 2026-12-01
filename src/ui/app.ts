@@ -111,8 +111,17 @@ export class App {
 
   nouvellePartie(): void {
     const reglages = this.sauvegarde.reglages;
-    this.sauvegarde = { ...sauvegardeNeuve(), reglages, partie: nouvellePartie(Date.now() & 0x7fffffff) };
+    // Le premier geste guidé ne revient pas : qui a déjà joué recommence sans la main fantôme.
+    this.sauvegarde = { ...sauvegardeNeuve(), reglages, guideFait: this.sauvegarde.guideFait, partie: nouvellePartie(Date.now() & 0x7fffffff) };
     this.sauver();
+  }
+
+  /** Premier geste fait : la main fantôme disparaît pour de bon (drapeau enregistré). */
+  terminerGuide(): void {
+    if (this.sauvegarde.guideFait) return;
+    this.sauvegarde.guideFait = true;
+    this.sauver();
+    this.courant?.maj?.();
   }
 
   remplacer(s: Sauvegarde): void {

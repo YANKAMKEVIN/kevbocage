@@ -43,7 +43,7 @@ async function dialoguesAuClavier(page: Page): Promise<void> {
   await expect(page.locator('.dialogue-fond:not(.sortie)')).toHaveCount(0);
 }
 
-/** Nouvelle partie entièrement au clavier, jusqu'à la ferme, dialogue de Biscotte compris. */
+/** Nouvelle partie entièrement au clavier, jusqu'à la ferme (la main fantôme y désigne la première parcelle). */
 async function partieAuClavier(page: Page): Promise<void> {
   await page.goto('/');
   await expect(page).toHaveTitle(/Clos-Fleuri/);
@@ -55,9 +55,9 @@ async function partieAuClavier(page: Page): Promise<void> {
   await expect(page.locator('[data-test=arriver]')).toBeVisible();
   await tabJusqua(page, '[data-test=arriver]');
   await page.keyboard.press('Enter');
-  await expect(page.locator('[data-test=dialogue]')).toBeVisible();
-  // Le dialogue de Biscotte prend le focus : Entrée le fait avancer jusqu'au bout.
-  expect(await dansUneFenetre(page)).toBe(true);
+  // Aucun dialogue ne bloque l'arrivée : le clavier tombe d'abord sur la parcelle que la main désigne.
+  await expect(page.locator('[data-test=main-fantome]')).toBeVisible();
+  await expect(page.locator('.case[tabindex="0"]')).toHaveClass(/guide-cible/);
   await dialoguesAuClavier(page);
 }
 

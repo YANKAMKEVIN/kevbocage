@@ -1,18 +1,21 @@
 import { chantier } from '../../core/content/moulin';
 import { OBJECTIFS } from '../../core/content/objectifs';
+import { guidage } from '../../core/guide/guide';
+import { bilanDuMatin, elogeObjectif } from '../../core/guide/praise';
 import type { Lieu } from '../../core/sim/actions';
-import { formatDate, saisonDu } from '../../core/sim/calendrier';
-import type { Evenement } from '../../core/types';
+import { saisonDu } from '../../core/sim/calendrier';
+import { MESSAGE_EVANOUI } from '../../core/sim/temps';
+import { HEURE_LIMITE, type Evenement } from '../../core/types';
 import type { App, Ecran, Route } from '../app';
 import { audio } from '../audio';
 import { img } from '../assets';
 import { auToucher, Cache, h } from '../dom';
 import { conserverFocus, ouvrirCalque } from '../focus';
 import { creerHud } from '../hud';
-import { ouvrirModale } from '../modale';
 import { afficherEvenements, toast } from '../toasts';
 import { vueAtelier } from '../vues/atelier';
 import { vueBoutique } from '../vues/boutique';
+import { ouvrirBilan } from '../bilan';
 import { dialogue, sceneVillageois } from '../vues/dialogue';
 import { vueEtable } from '../vues/etable';
 import { vueFerme } from '../vues/ferme';
@@ -101,6 +104,7 @@ export function ecranJeu(app: App, route: Route): Ecran {
     if (endormi) return;
     endormi = true;
     const avant = app.etat.pieces;
+    const evanoui = app.etat.heure >= HEURE_LIMITE;
     const voile = h('div', { class: 'voile-nuit', role: 'status' }, h('p', { text: 'Bonne nuit…' }));
     app.scene.append(voile);
     // Pendant la nuit, le voile garde le focus : ni clavier ni bouton retour du téléphone n'agissent derrière.
@@ -117,25 +121,14 @@ export function ecranJeu(app: App, route: Route): Ecran {
           window.setTimeout(() => app.aller({ ecran: 'fin' }), 600);
           return;
         }
-        bilan(app.etat.pieces - avant, r.evenements);
+        bilan(app.etat.pieces - avant, evanoui, r.evenements);
       }, 700);
     }, 900);
   }
 
-  function bilan(gain: number, ev: Evenement[]): void {
-    const e = app.etat;
-    const m = ouvrirModale(app, { titre: `Bonjour !`, classe: 'petite bilan' });
-    const messages = ev.filter((x): x is Extract<Evenement, { type: 'message' }> => x.type === 'message').map((x) => h('li', { text: x.texte }));
-    const ok = h('button', { class: 'btn primaire', type: 'button', text: 'Au travail !', 'data-test': 'bilan-ok' });
-    ok.addEventListener('click', () => m.fermer());
-    m.corps.append(...[
-      h('p', { class: 'bilan-date', text: formatDate(e.jour) }),
-      h('div', { class: 'bilan-ligne' }, img(e.meteo, 'mini-ico grand'), h('span', { text: e.meteo === 'soleil' ? 'Beau temps : pense à arroser.' : 'Il pleut : les cultures sont arrosées.' })),
-      h('div', { class: 'bilan-ligne' }, img('piece', 'mini-ico grand'), h('span', { text: gain > 0 ? `Ventes de la nuit : +${gain} pièces` : 'Rien n’a été vendu cette nuit.' })),
-      messages.length ? h('ul', { class: 'bilan-messages' }, ...messages) : null,
-      ok,
-    ].filter((x): x is NonNullable<typeof x> => x !== null));
-    ok.focus({ preventScroll: true });
+  function bilan(gain: number, evanoui: boolean, ev: Evenement[]): void {
+    const messages = ev.filter((x): x is Extract<Evenement, { type: 'message' }> => x.type === 'message').map((x) => x.texte).filter((t) => t !== MESSAGE_EVANOUI);
+    ouvrirBilan(app, bilanDuMatin(app.etat, { gain, evanoui, messages }));
   }
 
   // Événements narratifs : scènes de cœur, objectifs, chantiers.
@@ -158,10 +151,8 @@ export function ecranJeu(app: App, route: Route): Ecran {
     for (const e of ev) {
       if (e.type === 'scene') enfiler(() => sceneVillageois(app, e.villageois, e.palier, suivante));
       if (e.type === 'objectif') {
-        const fait = OBJECTIFS[e.index];
-        const nouveau = OBJECTIFS[e.index + 1];
         // Pas de dialogue ici : il couperait un geste en cours (glisser sur la grille).
-        toast(app, `Objectif accompli : ${fait?.texte ?? ''}${nouveau ? ` Ensuite : ${nouveau.texte}` : ''}`, 'fete');
+        toast(app, elogeObjectif(e.index), 'fete');
         objectif.classList.remove('nouveau');
         void objectif.offsetWidth;
         objectif.classList.add('nouveau');
@@ -184,8 +175,11 @@ export function ecranJeu(app: App, route: Route): Ecran {
       conserverFocus(conteneur, () => vue?.maj());
       for (const [l, b] of boutonsNav) cache.classe(b, 'actif', l === lieu || (l === 'village' && lieu === 'boutique'));
       const obj = OBJECTIFS[e.objectif];
-      cache.classe(objectif, 'cache', !obj || lieu === 'maison');
-      cache.texte(objectifTexte, obj ? obj.texte : '');
+      // Premier geste guidé : la bulle de Biscotte donne la consigne, le reste de l'écran s'assombrit.
+      const guide = lieu === 'ferme' ? guidage(app.sauvegarde.guideFait, e) : null;
+      cache.classe(el, 'guidage', !!guide);
+      cache.classe(objectif, 'cache', !guide && (!obj || lieu === 'maison'));
+      cache.texte(objectifTexte, guide ? guide.consigne : obj ? obj.texte : '');
       // Teinte selon l'heure : doré en soirée, bleu la nuit.
       const hr = e.heure / 60;
       const moment = hr >= 21 ? 'nuit' : hr >= 18 ? 'soir' : hr < 7 ? 'aube' : 'jour';
@@ -204,13 +198,9 @@ export function ecranJeu(app: App, route: Route): Ecran {
   };
   monter(lieu);
   if (!app.sauvegarde.introVue) {
+    // Plus de dialogue à l'arrivée : la main fantôme montre le premier geste, Biscotte conseille ensuite.
     app.sauvegarde.introVue = true;
     app.sauver();
-    window.setTimeout(() => dialogue(app, 'biscotte', 'Biscotte', [
-      'Miaou ! Moi, c’est Biscotte. Je veillais sur la ferme en attendant ton arrivée.',
-      'Touche une parcelle d’herbe pour la labourer, puis touche-la encore pour semer tes radis et les arroser.',
-      'Tu peux aussi glisser le doigt sur plusieurs parcelles d’un coup. Ton objectif s’affiche toujours en bas de l’écran !',
-    ]), 500);
   }
   return ecran;
 }
