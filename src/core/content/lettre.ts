@@ -1,11 +1,4 @@
-/** La lettre de tante Odile : une version courte à l'arrivée (pas de mur de texte), la lettre entière dans le journal. */
-
-export const LETTRE_COURTE: readonly string[] = [
-  'Mon petit,',
-  'Je te laisse ma ferme, mes outils et mon vieux chat, Biscotte.',
-  'Là-haut, le Moulin des Quatre Vents attend qu’on relève ses ailes. Plante, prends soin des gens, et le village se réveillera.',
-  'Avec toute ma tendresse,\nTante Odile',
-];
+/** La lettre de tante Odile, à relire dans le journal (une bulle l'annonce à l'arrivée sur la ferme). */
 
 export const LETTRE_ENTIERE: readonly string[] = [
   'Mon petit,',

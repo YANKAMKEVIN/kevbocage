@@ -3,6 +3,7 @@ import { audio } from '../audio';
 import { url } from '../assets';
 import { h } from '../dom';
 import { confirmer } from '../modale';
+import { toast } from '../toasts';
 import { formatDate } from '../../core/sim/calendrier';
 import { ouvrirReglages } from './reglages';
 import { VERSION } from '../../native/version';
@@ -17,7 +18,9 @@ export function ecranTitre(app: App): Ecran {
     audio.deverrouiller();
     const go = (): void => {
       app.nouvellePartie();
-      app.aller({ ecran: 'intro' });
+      // Droit à la ferme : la main fantôme désigne la première parcelle. La lettre d'Odile se lit au journal.
+      app.aller({ ecran: 'jeu', lieu: 'ferme' });
+      toast(app, 'Tante Odile t’a laissé sa ferme. Sa lettre t’attend dans le journal.');
     };
     if (partie) confirmer(app, 'Recommencer ?', 'Ta ferme actuelle sera effacée de cet appareil.', 'Recommencer', go);
     else go();

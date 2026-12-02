@@ -59,7 +59,7 @@ async function ciblesTropPetites(page: Page): Promise<string[]> {
 const mainVisible = '[data-test=main-fantome]:not(.cache)';
 
 for (const tel of TELEPHONES) {
-  test(`grille ${tel.nom} : un bouton sous le pouce, deux touchers, premier geste guidé en moins de 10 s`, async ({ browser, baseURL }) => {
+  test(`grille ${tel.nom} : un bouton sous le pouce, un seul toucher, premier geste guidé en moins de 10 s`, async ({ browser, baseURL }) => {
     const erreurs: string[] = [];
     const t0 = Date.now();
     const { ctx, page } = await ouvrir(browser, baseURL, tel);
@@ -83,18 +83,12 @@ for (const tel of TELEPHONES) {
     expect(await jouer.evaluate((el) => getComputedStyle(el).textShadow), 'contour sombre sous le texte clair').not.toBe('none');
     await controler('titre');
 
-    // Toucher n° 1 : « Jouer ». La lettre d'Odile tient en quelques lignes, son bouton est sous le pouce.
+    // Un seul toucher : « Jouer » mène droit à la ferme. Rien ne bloque : ni lettre, ni dialogue, ni fenêtre.
     let touchers = 0;
     await jouer.tap();
     touchers++;
-    const arriver = page.locator('[data-test=arriver]');
-    await attendreSousLePouce(arriver, tel.hauteur, 'Arriver à la ferme');
-    expect((await page.locator('.lettre').innerText()).split(/\s+/).length, 'lettre courte, pas un mur de texte').toBeLessThanOrEqual(50);
-    await controler('lettre');
-
-    // Toucher n° 2 : arrivée à la ferme. Rien ne bloque : ni dialogue ni fenêtre, la main désigne une parcelle.
-    await arriver.tap();
-    touchers++;
+    // La lettre d'Odile est annoncée par une bulle éphémère, sans bloquer, et se relit au journal.
+    await expect(page.locator('.toast').first()).toContainText('journal');
     const main = page.locator(mainVisible);
     await expect(main).toBeVisible();
     await expect(page.locator('.dialogue-fond, .modale-fond')).toHaveCount(0);
@@ -114,7 +108,7 @@ for (const tel of TELEPHONES) {
     expect(doigt.y, 'index sur la parcelle (vertical)').toBeGreaterThan(bc.y);
     expect(doigt.y, 'index sur la parcelle (vertical)').toBeLessThan(bc.y + bc.height * 1.2);
     await controler('ferme guidée');
-    expect(touchers, 'touchers avant de jouer').toBeLessThanOrEqual(2);
+    expect(touchers, 'touchers avant de jouer').toBe(1);
 
     // Premier geste : on touche la parcelle au centre, sous la main ; elle est labourée du premier coup.
     const i = Number(await cible.getAttribute('data-i'));
@@ -198,7 +192,6 @@ for (const tel of TELEPHONES) {
 test('grille : une nuit dehors s’explique en une fiche courte et se relance en un toucher', async ({ browser, baseURL }) => {
   const { ctx, page } = await ouvrir(browser, baseURL, TELEPHONES[0]);
   await page.locator('[data-test=nouvelle-partie]').tap();
-  await page.locator('[data-test=arriver]').tap();
   await expect(page.locator(mainVisible)).toBeVisible();
   // Il est 2 h passées : le joueur s'endort où il est.
   await page.evaluate(() => {
@@ -224,7 +217,6 @@ test('grille : une nuit dehors s’explique en une fiche courte et se relance en
 test('grille : en mouvement réduit, rien n’attend (file sans délai, main immobile)', async ({ browser, baseURL }) => {
   const { ctx, page } = await ouvrir(browser, baseURL, TELEPHONES[0], true);
   await page.locator('[data-test=nouvelle-partie]').tap();
-  await page.locator('[data-test=arriver]').tap();
   const main = page.locator(mainVisible);
   await expect(main).toBeVisible();
   expect(await main.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
@@ -242,13 +234,11 @@ test('grille : en mouvement réduit, rien n’attend (file sans délai, main imm
 test('grille : qui a déjà joué recommence sans la main fantôme', async ({ browser, baseURL }) => {
   const { ctx, page } = await ouvrir(browser, baseURL, TELEPHONES[0]);
   await page.locator('[data-test=nouvelle-partie]').tap();
-  await page.locator('[data-test=arriver]').tap();
   await page.locator('.case.guide-cible').tap();
   await expect(page.locator(mainVisible)).toHaveCount(0);
   await page.reload();
   await page.locator('[data-test=nouvelle-partie]').tap();
   await page.locator('.modale.petite .btn.primaire').tap();
-  await page.locator('[data-test=arriver]').tap();
   await expect(page.locator('[data-test=grille]')).toBeVisible();
   expect(await etat<number>(page, 'e.parcelles.filter(p => p.labouree).length')).toBe(0);
   await page.waitForTimeout(500);

@@ -13,7 +13,6 @@ import { App } from './ui/app';
 import { precharger, url } from './ui/assets';
 import { exposerCrochets } from './ui/crochets';
 import { ecranFin } from './ui/ecrans/fin';
-import { ecranIntro } from './ui/ecrans/intro';
 import { ecranJeu } from './ui/ecrans/jeu';
 import { ecranTitre } from './ui/ecrans/titre';
 import { stockageNavigateur } from './ui/stockage';
@@ -40,7 +39,6 @@ async function demarrer(): Promise<void> {
   const prevenir = (): void => toast(app, 'Sauvegarde impossible sur cet appareil : ta partie sera perdue en fermant la page. Exporte-la depuis les réglages.', 'alerte');
   app.surEchecSauvegarde = prevenir;
   app.routeur.titre = ecranTitre;
-  app.routeur.intro = ecranIntro;
   app.routeur.jeu = ecranJeu;
   app.routeur.fin = ecranFin;
   exposerCrochets(app);

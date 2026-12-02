@@ -52,9 +52,6 @@ async function partieAuClavier(page: Page): Promise<void> {
   await expect(page.locator('[data-test=nouvelle-partie]')).toBeVisible();
   await tabJusqua(page, '[data-test=nouvelle-partie]');
   await page.keyboard.press('Enter');
-  await expect(page.locator('[data-test=arriver]')).toBeVisible();
-  await tabJusqua(page, '[data-test=arriver]');
-  await page.keyboard.press('Enter');
   // Aucun dialogue ne bloque l'arrivée : le clavier tombe d'abord sur la parcelle que la main désigne.
   await expect(page.locator('[data-test=main-fantome]')).toBeVisible();
   await expect(page.locator('.case[tabindex="0"]')).toHaveClass(/guide-cible/);
