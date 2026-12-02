@@ -10,7 +10,7 @@ import { zoneUtile } from './zone';
 export const LARGEUR = 720;
 export const HAUTEUR = 1280;
 
-export type Route = { ecran: 'titre' } | { ecran: 'intro' } | { ecran: 'jeu'; lieu: Lieu } | { ecran: 'fin' } | { ecran: 'reglages'; retour: Route };
+export type Route = { ecran: 'titre' } | { ecran: 'jeu'; lieu: Lieu } | { ecran: 'fin' } | { ecran: 'reglages'; retour: Route };
 
 export interface Ecran {
   readonly el: HTMLElement;

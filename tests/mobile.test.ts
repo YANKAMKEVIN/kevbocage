@@ -17,7 +17,6 @@ describe('appli Android', () => {
     expect(actionRetour({ fenetre: 'fermable', ecran: 'titre' })).toBe('fermer');
     expect(actionRetour({ fenetre: 'bloquee', ecran: 'jeu' })).toBe('rien');
     expect(actionRetour({ fenetre: null, ecran: 'jeu' })).toBe('titre');
-    expect(actionRetour({ fenetre: null, ecran: 'intro' })).toBe('titre');
     expect(actionRetour({ fenetre: null, ecran: 'fin' })).toBe('titre');
     expect(actionRetour({ fenetre: null, ecran: 'titre' })).toBe('quitter');
   });

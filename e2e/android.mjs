@@ -1,7 +1,7 @@
 /**
  * Parcours complet de l'appli Android de Clos-Fleuri sur un vrai Android (émulateur de la CI ou
  * téléphone branché en USB) : installation, démarrage, polices embarquées, pont natif, options au
- * doigt, nouvelle partie (lettre d'Odile, arrivée), main fantôme sur la première parcelle (touchée « à travers »
+ * doigt, nouvelle partie (droit à la ferme), main fantôme sur la première parcelle (touchée « à travers »
  * la main, qui disparaît), parcelle travaillée au doigt, déplacement au village, sac, arrière-plan (partie enregistrée),
  * retour à l'écran titre, paysage, cadence d'images, puis sortie de l'appli.
  *
@@ -67,10 +67,8 @@ try {
   await toucherVers(page, '.titre-boutons .btn:last-child', 'options au toucher', fenetre);
   await retourVers(page, 'retour sur les options : fenêtre fermée, titre toujours là', () => !document.querySelector('.modale-fond:not(.sortie)') && window.__kevbocage.route() === 'titre');
 
-  // Nouvelle partie : la lettre d'Odile, puis l'arrivée à la ferme.
-  await toucherVers(page, '[data-test=nouvelle-partie]', "nouvelle partie au toucher : lettre d'Odile", route, 'intro');
-  await shot('2-lettre');
-  await toucherVers(page, '[data-test=arriver]', 'arrivée à la ferme au toucher', route, 'jeu:ferme');
+  // Nouvelle partie : droit à la ferme en un toucher (la lettre d'Odile se lit au journal).
+  await toucherVers(page, '[data-test=nouvelle-partie]', 'nouvelle partie au toucher : arrivée directe à la ferme', route, 'jeu:ferme');
   // Premier geste guidé : la main fantôme désigne une parcelle ; on la touche à travers la main, qui disparaît.
   const mainVisible = () => !!document.querySelector('[data-test=main-fantome]:not(.cache)');
   check(await until(page, 'la main fantôme désigne une parcelle', mainVisible, 8000), 'main fantôme affichée à l\'arrivée (aucun dialogue avant le premier geste)');

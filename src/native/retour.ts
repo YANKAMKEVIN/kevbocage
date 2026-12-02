@@ -4,13 +4,13 @@ export type ActionRetour = 'quitter' | 'fermer' | 'rien' | 'titre';
 export interface EtatRetour {
   /** Fenêtre au premier plan : 'fermable' (sa croix ou Échap la ferment), 'bloquee' (à finir), ou null. */
   fenetre: 'fermable' | 'bloquee' | null;
-  /** Écran affiché : 'titre', 'intro', 'jeu' ou 'fin'. */
+  /** Écran affiché : 'titre', 'jeu' ou 'fin'. */
   ecran: string;
 }
 
 /**
  * Une fenêtre ouverte (sac, journal, options, boutique…) se ferme comme avec Échap ; une fenêtre
- * à finir (bilan du matin sans croix) ne bouge pas. Sur la ferme, l'intro ou la fin : retour à
+ * à finir (bilan du matin sans croix) ne bouge pas. Sur la ferme ou la fin : retour à
  * l'écran titre (la partie est enregistrée). Seul l'écran titre ferme l'appli.
  */
 export function actionRetour(e: EtatRetour): ActionRetour {

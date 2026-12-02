@@ -17,7 +17,6 @@ async function taperDialogues(page: Page): Promise<void> {
 
 async function nouvellePartieAuDoigt(page: Page): Promise<void> {
   await page.locator('[data-test=nouvelle-partie]').tap();
-  await page.locator('[data-test=arriver]').tap();
   await expect(page.locator('[data-test=grille]')).toBeVisible();
   // La main fantôme attend le premier geste ; aucun dialogue ne bloque l'arrivée.
   await expect(page.locator('[data-test=main-fantome]')).toBeVisible();
