@@ -9,6 +9,24 @@ import { zoneUtile } from './zone';
 /** Dimensions logiques de la scène (portrait), mise à l'échelle sur tout écran. */
 export const LARGEUR = 720;
 export const HAUTEUR = 1280;
+/**
+ * Partie en paysage : le lieu à gauche (720 × 720), le bandeau, les outils et les lieux dans une colonne à droite.
+ * La scène s'élargit avec l'écran (jusqu'à 1440) : la colonne garde des lieux d'au moins 44 px au doigt.
+ */
+export const HAUTEUR_PAYSAGE = 720;
+export const LARGEUR_PAYSAGE_MAX = 1440;
+/** Téléphones récents couchés (19,5:9 et plus) : en dessous, la colonne de droite serait trop étroite pour sept lieux. */
+export const SEUIL_PAYSAGE = 1.9;
+
+/** Largeur de la scène en paysage pour ce rapport largeur / hauteur. */
+export function largeurPaysage(rapport: number): number {
+  return Math.min(LARGEUR_PAYSAGE_MAX, Math.round(HAUTEUR_PAYSAGE * rapport));
+}
+
+/** La partie se joue-t-elle en paysage dans cette zone utile ? Titre, fin et réglages restent en colonne. */
+export function enPaysage(ecran: Route['ecran'], largeur: number, hauteur: number): boolean {
+  return ecran === 'jeu' && hauteur > 0 && largeur / hauteur >= SEUIL_PAYSAGE;
+}
 
 export type Route = { ecran: 'titre' } | { ecran: 'jeu'; lieu: Lieu } | { ecran: 'fin' } | { ecran: 'reglages'; retour: Route };
 
@@ -78,6 +96,16 @@ export class App {
     // Sur les téléphones très allongés, la scène s'allonge (jusqu'à 1560) au lieu d'afficher des bandes.
     // Zone utile : la fenêtre moins l'encoche et la barre d'accueil des iPhone (env(safe-area-inset-*) sur .cadre).
     const { largeur, hauteur: haut } = zoneUtile(this.cadre);
+    const paysage = enPaysage(this.route.ecran, largeur, haut);
+    this.cadre.classList.toggle('paysage', paysage);
+    if (paysage) {
+      const l = largeurPaysage(largeur / haut);
+      document.documentElement.style.setProperty('--largeur', `${l}px`);
+      document.documentElement.style.setProperty('--echelle', String(Math.min(largeur / l, haut / HAUTEUR_PAYSAGE)));
+      document.documentElement.style.setProperty('--hauteur', `${HAUTEUR_PAYSAGE}px`);
+      document.documentElement.style.setProperty('--marge-haute', '0px');
+      return;
+    }
     const hauteur = Math.round(Math.min(1560, Math.max(HAUTEUR, (LARGEUR * haut) / largeur)));
     const echelle = Math.min(largeur / LARGEUR, haut / hauteur);
     document.documentElement.style.setProperty('--echelle', String(echelle));
@@ -165,6 +193,7 @@ export class App {
     if (!fabrique) throw new Error(`Écran inconnu : ${route.ecran}`);
     const ancien = this.courant;
     this.route = route;
+    this.ajuster();
     const nouveau = fabrique(this, route);
     nouveau.el.classList.add('ecran', 'entree');
     nouveau.el.dataset['ecran'] = route.ecran;

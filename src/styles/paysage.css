@@ -1,0 +1,50 @@
+/*
+ * Partie en paysage (App.ajuster, rapport ≥ 1,9) : scène de 720 de haut, 1368 à 1440 de large.
+ * À gauche, le lieu sur 720 × 720 ; à droite, une colonne de 648 à 720 px avec le bandeau,
+ * l'objectif, la caisse et les outils de la ferme, puis les lieux.
+ * Les éléments du lieu qui passent à droite restent dans la vue (positions en débord).
+ */
+.cadre.paysage .scene { width: var(--largeur, 1440px); }
+.paysage .conteneur-vue { right: auto; width: 720px; }
+.paysage .ecran-jeu::before {
+  content: ''; position: absolute; left: 720px; top: 0; right: 0; bottom: 0;
+  background: linear-gradient(180deg, rgba(251, 244, 228, 0.35), rgba(239, 224, 192, 0.55)), var(--decor-cote, var(--sauge));
+  box-shadow: inset 12px 0 18px -10px rgba(90, 59, 42, 0.5);
+}
+
+/* Colonne de droite */
+.paysage .hud { left: 734px; right: 14px; flex-wrap: wrap; row-gap: 8px; }
+.paysage .hud-boutons { flex-basis: 100%; justify-content: flex-end; }
+.paysage .hud-bouton { height: 84px; }
+.paysage .hud-bouton-img { width: 42px; height: 42px; }
+.paysage .objectif { left: 734px; right: 14px; top: 212px; max-width: none; transform: none; }
+.paysage .objectif.nouveau { animation: none; }
+
+/* Ferme : la grille au centre du lieu, la caisse et les outils à droite */
+.paysage .grille { top: 80px; }
+.paysage .bouton-caisse { right: auto; left: 734px; top: 300px; }
+.paysage .barre-outils { left: 734px; right: calc(734px - var(--largeur, 1440px)); bottom: 140px; }
+
+/* Autres lieux : plus de bandeau au-dessus ni de barre des lieux au-dessous */
+.paysage .bandeau, .paysage .vue-etable .bandeau { top: 24px; }
+.paysage .lieu-actions { top: 30px; }
+.paysage .villageois-groupe { bottom: 24px; }
+.paysage .vue-boutique .vendeur { top: 10px; }
+.paysage .vue-boutique .onglets { top: 100px; }
+.paysage .boutique-contenu { top: 200px; bottom: 24px; }
+.paysage .foret-actions { top: 200px; }
+.paysage .animaux { top: 150px; bottom: 120px; }
+.paysage .rangee-boutons.bas { bottom: 24px; }
+.paysage .atelier-defile { top: 24px; bottom: 24px; }
+.paysage .moulin-progres { top: 24px; }
+.paysage .chantiers { top: 150px; bottom: 24px; }
+
+/* Messages : dans la colonne de droite, à côté de la caisse, jamais sur la grille */
+.paysage .calque-toasts { left: 862px; right: 14px; top: 294px; }
+/* Sept lieux côte à côte, chacun d'au moins 88 px de large */
+.paysage .nav { left: 726px; right: 6px; }
+
+/* Fenêtres : elles tiennent dans la hauteur de 720 (croix comprise) ; la fiche du matin reste centrée */
+.paysage .modale { max-height: 650px; }
+.paysage .modale.grande { height: 650px; }
+.paysage .modale.bilan { left: calc(50% - 320px); bottom: 24px; }
