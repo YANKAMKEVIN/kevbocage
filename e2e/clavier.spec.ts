@@ -227,7 +227,8 @@ test('confirmation : le choix prudent a le focus, et Échap annule', async ({ pa
   await expect(page.locator('.modale.petite .btn').filter({ hasText: 'Annuler' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.locator('.modale-fond:not(.sortie)')).toHaveCount(0);
-  await expect(page.locator('[data-test=nouvelle-partie]')).toBeFocused();
+  // L'écran titre « Jouer » et la partie quittés plus tôt peuvent encore finir de disparaître.
+  await expect(page.locator('.ecran:not(.sortie) [data-test=nouvelle-partie]')).toBeFocused();
   // Entrée sur Annuler (le focus par défaut) ne doit rien effacer non plus.
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
