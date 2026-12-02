@@ -9,6 +9,7 @@ import './styles/ui.css';
 import './styles/jeu.css';
 import './styles/lieux.css';
 import './styles/ecrans.css';
+import './styles/paysage.css';
 import { App } from './ui/app';
 import { precharger, url } from './ui/assets';
 import { exposerCrochets } from './ui/crochets';
