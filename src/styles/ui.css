@@ -1,63 +1,20 @@
-/* Panneaux papier, boutons, modales, toasts. */
+/*
+ * Matière du Clos-Fleuri : le papier d'almanach. Une page imprimée à double filet, coins à peine arrondis
+ * (jamais de carte arrondie générique). Les boutons sont des étiquettes de pot (voir habillage/etiquettes.css).
+ */
 .panneau {
-  background:
-    radial-gradient(circle at 15% 10%, rgba(255, 255, 255, 0.55), transparent 50%),
-    linear-gradient(180deg, var(--papier), var(--creme));
-  border: 4px solid var(--brun);
-  border-radius: 26px;
-  box-shadow: inset 0 0 0 3px var(--papier), inset 0 0 0 5px rgba(138, 98, 73, 0.35), var(--ombre);
+  background: linear-gradient(180deg, #fdf6d9, var(--papier));
+  border: 3px solid var(--terreau);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 6px var(--papier), inset 0 0 0 8px rgba(107, 74, 43, 0.4), 0 5px 0 rgba(107, 74, 43, 0.35), 0 14px 26px rgba(40, 28, 16, 0.28);
 }
+/* Fiche d'almanach : un rectangle de papier, un filet, une ombre de papier posé. */
 .panneau-mini {
-  background: linear-gradient(180deg, var(--papier), var(--creme));
-  border: 3px solid var(--brun);
-  border-radius: 18px;
-  box-shadow: 0 4px 0 rgba(90, 59, 42, 0.25);
+  background: linear-gradient(180deg, #fdf6d9, var(--papier));
+  border: 3px solid var(--terreau);
+  border-radius: 4px;
+  box-shadow: 0 4px 0 rgba(107, 74, 43, 0.3);
 }
-
-.btn {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-height: 64px;
-  padding: 10px 26px;
-  border: 4px solid var(--brun);
-  border-radius: 999px;
-  background: linear-gradient(180deg, #fffaf0, var(--papier-fonce));
-  font-family: var(--titre);
-  font-weight: 600;
-  font-size: 26px;
-  color: var(--brun);
-  box-shadow: 0 6px 0 var(--brun-clair);
-  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s;
-}
-.btn small { font-family: var(--texte); font-size: 16px; opacity: 0.85; }
-.btn:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 var(--brun-clair); }
-.btn.primaire {
-  background: linear-gradient(180deg, var(--terracotta-clair), var(--terracotta));
-  color: #fffaf0;
-  font-weight: 700;
-  /* texte clair sur bouton saturé : gras, avec un contour sombre */
-  text-shadow: 0 2px 0 var(--terracotta-ombre), 0 0 4px var(--terracotta-ombre);
-  box-shadow: 0 6px 0 var(--terracotta-ombre);
-}
-.btn.primaire small { opacity: 1; }
-.btn.primaire:active:not(:disabled) { box-shadow: 0 1px 0 var(--terracotta-ombre); }
-/* Bouton principal d'un écran : au moins 240 × 52 px réels sur un téléphone de 360 px (scène à 0,5), texte de 20 px réels. */
-.btn.principal { min-width: 484px; min-height: 106px; font-size: 40px; padding: 10px 34px; }
-.btn.principal small { font-size: 20px; }
-/* Boutons secondaires de l'accueil : discrets, mais toujours lisibles sur l'illustration et larges de 44 px au doigt. */
-.btn.discret { min-height: 88px; padding: 6px 26px; border-width: 3px; font-size: 24px; background: rgba(251, 244, 228, 0.94); box-shadow: 0 4px 0 rgba(90, 59, 42, 0.45); }
-/* Zone du pouce : le bouton principal est centré à 75,5 % de la hauteur de la scène (entre 72 et 79 %). */
-.pouce { position: absolute; left: 0; right: 0; top: 75.5%; margin-top: -53px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
-.btn.grand { min-height: 88px; font-size: 32px; min-width: 380px; }
-.btn.petit { min-height: 52px; font-size: 20px; padding: 6px 18px; border-width: 3px; box-shadow: 0 4px 0 var(--brun-clair); }
-.btn.primaire.petit { box-shadow: 0 4px 0 var(--terracotta-ombre); }
-.btn.fait { background: linear-gradient(180deg, #eef6e6, #dcebd0); color: var(--prairie-fonce); }
-.btn.fait::before { content: '✓'; }
-/* Inactif : papier terne, bord en pointillés et aucun relief (pas de voile transparent : le libellé reste lisible). */
-.btn:disabled, .btn.primaire:disabled { background: #e3d6bd; color: var(--brun-clair); border-style: dashed; border-color: var(--brun-clair); box-shadow: none; text-shadow: none; font-weight: 600; }
 
 .rangee-boutons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
 
@@ -82,16 +39,17 @@
   max-height: 1080px;
   display: flex;
   flex-direction: column;
-  padding: 30px 30px 26px;
+  padding: 44px 30px 26px;
   animation: apparition 0.32s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 .modale.petite { width: 560px; }
 .modale.grande { height: 1060px; }
-.modale-titre { font-size: 38px; font-weight: 700; text-align: center; margin-bottom: 14px; color: var(--brun); }
+.modale-titre { font-size: 40px; font-weight: 400; text-align: center; margin-bottom: 14px; padding-bottom: 8px; color: var(--brun); border-bottom: 4px double rgba(107, 74, 43, 0.55); }
 .modale-corps { overflow-y: auto; overscroll-behavior: contain; font-size: 22px; padding: 4px 6px; flex: 1; }
 .modale-croix {
-  position: absolute; top: -18px; right: -18px; width: 64px; height: 64px; border-radius: 50%;
-  border: 4px solid var(--brun); background: var(--terracotta); color: #fffaf0; font-size: 30px; font-weight: 800; box-shadow: 0 4px 0 var(--terracotta-ombre);
+  position: absolute; top: -18px; right: -18px; width: 64px; height: 64px; border-radius: 22px 22px 6px 6px / 16px 16px 6px 6px;
+  border: 3px solid var(--terreau); background: var(--rose-pale); color: var(--brun); font-size: 32px; font-weight: 800;
+  box-shadow: 0 4px 0 var(--terreau); transform: rotate(5deg);
 }
 .aide { color: var(--brun-clair); font-size: 19px; }
 .vide { text-align: center; color: var(--brun-clair); padding: 20px; }
@@ -122,22 +80,22 @@
 /* Toasts et envols */
 .calque-toasts { position: absolute; top: 150px; left: 40px; right: 40px; z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
 .toast {
-  max-width: 600px; padding: 14px 24px; border-radius: 22px; border: 3px solid var(--brun); background: var(--papier);
-  font-size: 21px; text-align: center; box-shadow: var(--ombre); animation: toast 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
+  max-width: 600px; padding: 14px 24px 14px 36px; border-radius: 4px; border: 3px solid var(--terreau); background: var(--papier);
+  font-size: 21px; text-align: center; box-shadow: inset 12px 0 0 var(--rose), inset 15px 0 0 var(--terreau), 0 5px 0 rgba(107, 74, 43, 0.3), 0 12px 22px rgba(40, 28, 16, 0.25); animation: toast 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
   transition: opacity 0.4s, transform 0.4s;
 }
 .toast.fin { opacity: 0; transform: translateY(-14px); }
-.toast.fete { background: linear-gradient(180deg, #fff6d8, #fbe3a2); border-color: #a87410; }
-.toast.gain { background: #eef6e6; }
+.toast.fete { background: linear-gradient(180deg, #fff6d8, #fbe3a2); }
+.toast.gain { background: #eef3dc; }
 .toast.alerte { background: #fde8e0; border-color: #a8442a; }
 .toast.alerte::before { content: '⚠ '; }
-.toast.conseil { background: linear-gradient(180deg, #fff6d8, #fbe3a2); }
 @keyframes toast { from { opacity: 0; transform: translateY(-20px) scale(0.9); } }
 
 .envol {
   position: absolute; z-index: 40; display: flex; align-items: center; gap: 4px; transform: translate(-50%, -50%);
-  padding: 2px 16px 2px 6px; border-radius: 999px; background: var(--plaque);
-  font: 700 28px var(--titre); color: #fffaf0; text-shadow: 0 2px 0 var(--brun), 0 0 6px var(--brun);
+  /* une petite étiquette de récolte qui s'envole */
+  padding: 2px 14px 2px 6px; border: 2px solid var(--terreau); border-radius: 3px; background: var(--papier);
+  font: 400 28px var(--titre); color: var(--brun); box-shadow: 0 3px 0 rgba(107, 74, 43, 0.4);
   pointer-events: none; animation: envol 1.1s ease-out forwards;
 }
 .envol-img { width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.3)); }
@@ -149,7 +107,7 @@
 
 /* Onglets, bascules, jauges */
 .onglets { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; flex-wrap: wrap; }
-.onglet { padding: 10px 20px; border-radius: 999px; border: 3px solid var(--brun); background: var(--papier-fonce); font: 600 21px var(--titre); }
+.onglet { padding: 10px 20px; border-radius: 16px 16px 4px 4px; border: 3px solid var(--terreau); background: var(--papier-fonce); font: 800 20px var(--texte); }
 /* L'onglet courant ne se reconnaît pas qu'à sa couleur : double bord et texte souligné. */
 .onglet.actif { background: var(--miel); box-shadow: inset 0 0 0 3px var(--papier), inset 0 0 0 5px var(--brun), 0 3px 0 #b07f1f; text-decoration: underline; text-underline-offset: 6px; }
 .bascule { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 14px 8px; border: none; background: none; font-size: 24px; border-bottom: 2px dotted rgba(138, 98, 73, 0.3); }
@@ -163,12 +121,13 @@
 .credits { margin-top: 20px; font-size: 16px; color: var(--brun-clair); text-align: center; }
 .coeurs { display: flex; gap: 2px; }
 .coeur-img { width: 22px; height: 22px; object-fit: contain; }
-.titre-section { display: table; font-size: 28px; color: #fffaf0; background: var(--plaque); padding: 2px 18px; border-radius: 14px; margin: 8px 4px 10px; }
+.titre-section { display: table; font-size: 28px; color: #fffaf0; background: var(--plaque); padding: 2px 18px; border-radius: 3px; margin: 8px 4px 10px; }
 .bandeau { position: absolute; left: 30px; right: 30px; top: 230px; padding: 14px 22px; font-size: 20px; text-align: center; z-index: 2; }
-.pastille:not(:empty) { position: absolute; top: -8px; right: -8px; min-width: 34px; height: 34px; border-radius: 17px; background: var(--terracotta); color: #fffaf0; font-size: 20px; display: grid; place-items: center; border: 3px solid var(--brun); }
+/* Compteur : une petite étiquette rose épinglée de travers. */
+.pastille:not(:empty) { position: absolute; top: -8px; right: -8px; min-width: 34px; height: 34px; padding: 0 5px; border-radius: 3px; background: var(--rose-pale); color: var(--brun); font-size: 20px; display: grid; place-items: center; border: 2px solid var(--terreau); transform: rotate(-6deg); }
 
-/* Focus clavier : anneau miel bien visible sur le papier comme sur les décors. */
-:focus-visible { outline: 5px solid var(--miel); outline-offset: 3px; }
+/* Focus clavier : un trait d’encre bleu-noir, bien visible sur le papier d’almanach comme sur les décors. */
+:focus-visible { outline: 5px solid var(--encre); outline-offset: 3px; }
 /* Les fenêtres reçoivent le focus à l'ouverture : pas d'anneau autour de tout le panneau. */
 .modale:focus, .dialogue:focus { outline: none; }
 

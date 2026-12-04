@@ -4,7 +4,8 @@ import { type Deficiency, type Rgb, contrast, deltaE, hex, simulate } from './su
 
 const lire = (f: string): string => readFileSync(new URL(`../src/styles/${f}`, import.meta.url), 'utf8');
 const base = lire('base.css');
-const feuilles = ['ui.css', 'jeu.css', 'lieux.css', 'ecrans.css'].map(lire).join('\n');
+const HABILLAGE = ['etiquettes.css', 'almanach.css', 'lettres.css', 'hud.css', 'outils.css', 'sachet.css', 'pousse.css', 'titre.css'].map((f) => `habillage/${f}`);
+const feuilles = ['ui.css', 'jeu.css', 'lieux.css', 'ecrans.css', ...HABILLAGE].map(lire).join('\n');
 
 const jeton = (nom: string): Rgb => {
   const m = base.match(new RegExp(`--${nom}:\\s*(#[0-9a-fA-F]{6})`));
@@ -27,12 +28,16 @@ describe('palette : lisibilité (4,5:1 au moins)', () => {
     }
   });
 
-  it('la couleur d’action porte un texte crème lisible sur tout son dégradé', () => {
-    for (const fond of ['terracotta-clair', 'terracotta'] as const) {
+  it('la couleur d’action (l’étiquette verte plantée) porte un texte crème lisible sur tout son dégradé', () => {
+    for (const fond of ['action-clair', 'action'] as const) {
       expect(contrast(CREME_DES_BOUTONS, jeton(fond)), `crème sur ${fond}`).toBeGreaterThanOrEqual(4.5);
     }
     // une seule couleur d'action : le bouton primaire n'utilise que ces deux jetons
-    expect(feuilles).toMatch(/\.btn\.primaire \{\s*background: linear-gradient\(180deg, var\(--terracotta-clair\), var\(--terracotta\)\);/);
+    expect(feuilles).toMatch(/\.btn\.primaire \{\s*background: linear-gradient\(180deg, var\(--action-clair\), var\(--action\)\);/);
+  });
+
+  it('l’encre des lettres d’Odile se lit sur le papier à lettres et sur tous les papiers', () => {
+    for (const fond of [...PAPIERS.map(jeton), hex('#fffaf0')]) expect(contrast(jeton('encre'), fond)).toBeGreaterThanOrEqual(7);
   });
 
   it('un bouton inactif reste lisible (papier terne, pas de voile transparent)', () => {

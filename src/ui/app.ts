@@ -23,9 +23,12 @@ export function largeurPaysage(rapport: number): number {
   return Math.min(LARGEUR_PAYSAGE_MAX, Math.round(HAUTEUR_PAYSAGE * rapport));
 }
 
-/** La partie se joue-t-elle en paysage dans cette zone utile ? Titre, fin et réglages restent en colonne. */
+/**
+ * La scène passe-t-elle en paysage dans cette zone utile ? La partie (lieu à gauche, outils à droite) et l'écran
+ * titre (planche illustrée à gauche, sachet et étiquettes à droite) ; la fête finale reste en colonne.
+ */
 export function enPaysage(ecran: Route['ecran'], largeur: number, hauteur: number): boolean {
-  return ecran === 'jeu' && hauteur > 0 && largeur / hauteur >= SEUIL_PAYSAGE;
+  return (ecran === 'jeu' || ecran === 'titre') && hauteur > 0 && largeur / hauteur >= SEUIL_PAYSAGE;
 }
 
 export type Route = { ecran: 'titre' } | { ecran: 'jeu'; lieu: Lieu } | { ecran: 'fin' } | { ecran: 'reglages'; retour: Route };

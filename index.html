@@ -3,17 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-    <meta name="theme-color" content="#5b3f5e" />
+    <meta name="theme-color" content="#6b4a2b" />
     <meta name="description" content="Clos-Fleuri : la ferme des Quatre Vents. Cultive, rencontre les villageois et restaure le vieux moulin. Jeu cosy original, sur mobile et ordinateur." />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="icon" href="./img/tournesol.webp" type="image/webp" />
     <title>Clos-Fleuri · la ferme des Quatre Vents</title>
     <style>
-      html, body { margin: 0; height: 100%; background: #2e2236; }
-      #chargement { position: fixed; inset: 0; display: grid; place-content: center; gap: 18px; background: radial-gradient(circle at 50% 40%, #6d4f6a, #2e2236); color: #f6ebd3; font: 700 28px system-ui, sans-serif; text-align: center; transition: opacity .6s; z-index: 10; }
+      html, body { margin: 0; height: 100%; background: #2b1f14; }
+      #chargement { position: fixed; inset: 0; display: grid; place-content: center; gap: 18px; background: radial-gradient(circle at 50% 40%, #6b4a2b, #2b1f14); color: #fbf0c9; font: 400 30px Georgia, serif; text-align: center; transition: opacity .6s; z-index: 10; }
       #chargement.fini { opacity: 0; pointer-events: none; }
-      #chargement-barre { width: 220px; height: 12px; border-radius: 8px; background: #f6ebd333; overflow: hidden; }
-      #chargement-barre::after { content: ''; display: block; height: 100%; width: calc(var(--progres, 0) * 100%); background: #f2b544; transition: width .2s; }
+      #chargement-barre { width: 220px; height: 12px; border-radius: 2px; background: #fbf0c933; overflow: hidden; }
+      #chargement-barre::after { content: ''; display: block; height: 100%; width: calc(var(--progres, 0) * 100%); background: #5e8f3e; transition: width .2s; }
     </style>
   </head>
   <body>
