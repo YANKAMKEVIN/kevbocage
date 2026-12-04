@@ -1,0 +1,17 @@
+/*
+ * Les fenêtres sont des pages d'almanach : liseré en vichy en tête de page, titre en Gloock sur double filet.
+ * Les plaques posées sur les décors (bandeaux, cartes de lieu) gardent le même papier.
+ */
+.modale::before, .maison-carte::before {
+  content: ''; position: absolute; left: 3px; right: 3px; top: 3px; height: 16px; pointer-events: none;
+  background: var(--vichy); border-bottom: 2px solid var(--terreau);
+}
+.maison-carte { padding-top: 40px; }
+.modale-fond { background: rgba(43, 31, 20, 0.55); }
+.sac-categorie { font-family: var(--titre); font-weight: 400; }
+/* Villageois : leur plaque est une étiquette de pot. */
+.villageois-plaque { border-color: var(--terreau); border-radius: 18px 18px 4px 4px / 14px 14px 4px 4px; }
+.villageois-plaque strong { font-weight: 400; }
+/* Jours du calendrier : des cases d'almanach. */
+.jour-cal { border-radius: 3px; border-color: var(--terreau); font-weight: 400; }
+.dialogue-fond { background: rgba(43, 31, 20, 0.35); }

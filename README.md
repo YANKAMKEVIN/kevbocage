@@ -49,6 +49,20 @@ Le jeu est passé au crible d'une grille tirée de l'étude des dix jeux mobiles
 
 Modules purs : `src/core/guide/guide.ts` (quoi désigner selon l'état de la partie) et `src/core/guide/praise.ts` (titres, phrase de performance, prochaine récompense), testés par `tests/guide.test.ts` et `tests/praise.test.ts`.
 
+## Identité « Almanach et sachets de graines » (v0.5.0)
+
+L'interface est fabriquée avec ce dont parle le jeu : le menu n'est plus posé sur l'affiche, c'est un objet du jardin.
+
+| Choix | Réalisation |
+| --- | --- |
+| Matière | Papier d'almanach (#FBF0C9) à double filet pour toutes les fenêtres et plaques, liseré en tissu vichy (dégradés CSS, aucune image), sachet de graines au bord serti pour le titre et le HUD |
+| Lettrage | **Gloock** pour les titres (embarquée, `src/polices/`, licence OFL), et l'écriture cursive de Tante Odile (Dancing Script) pour les consignes, conseils, dialogues et sa lettre |
+| Bouton | Étiquette de pot : sommet arrondi, base droite, filet imprimé ; l'action principale est une étiquette verte plantée (piquet en pointe) |
+| Verbe | **« Bêcher »** remplace « Jouer » (et « Continuer », avec la date de la partie en dessous) |
+| Mouvement | Une pousse sort de l'étiquette « Bêcher » et se balance au repos (rotation seule, coupée sous `prefers-reduced-motion`) |
+
+Le HUD emprunte la même matière : date sur un feuillet d'éphéméride, pièces et énergie sur des étiquettes de marché à œillet, sac, journal et options en sachets de graines ; outils et lieux en étiquettes de pot (l'étiquette rose levée marque la sélection). Téléphone couché, l'écran titre passe aussi en paysage : l'illustration devient une planche posée sur la nappe en vichy, le sachet au centre, les étiquettes à droite. Modules : `src/ui/habillage/` (vocabulaire, sachet, pousse) et `src/styles/habillage/` (un fichier par composant d'habillage) ; tests : `tests/habillage.test.ts`, `e2e/identite.spec.ts`.
+
 ## Appli Android
 
 Clos-Fleuri existe aussi en appli Android (Capacitor) : plein écran, icône et écran de démarrage tirés de l'illustration du titre (la chaumière et le chat), polices et images embarquées (aucune connexion nécessaire).
@@ -84,7 +98,6 @@ open ios/App/App.xcodeproj
 
 ## À décider par Kevin
 
-- **Téléphone couché (paysage)** : la scène est pensée en portrait et se réduit pour tenir en hauteur. Sur un téléphone couché (915×412), tout est affiché au tiers de sa taille : les boutons ne font plus que 28 px au doigt (44 px et plus en portrait). L'appli Android suit pourtant la rotation (`fullUser`). Deux voies : bloquer l'appli et le site en portrait, ou dessiner une vraie mise en page paysage (barre de navigation sur le côté).
 - **Nom public et icône** : « Clos-Fleuri » ne dit ni le geste ni l'objet du jeu ; des pistes de nom et d'icône sont proposées dans la PR de la v0.4.0, à trancher.
 - **Petits textes** : la scène de 720 px est réduite à 0,5 sur un téléphone de 360 px ; les plus petites légendes (noms des outils, dates) y font 7 à 9 px réels. Les agrandir demande de revoir la mise en page de la barre du haut et des cartes.
 - **Amitié** : elle monte d'environ 100 points par jour quand on parle et offre un cadeau aimé chaque jour ; les 10 cœurs arrivent donc vite. À ralentir ou non (équilibrage).

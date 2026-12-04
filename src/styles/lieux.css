@@ -1,9 +1,5 @@
 /* Village */
 .lieu-actions { position: absolute; top: 236px; left: 0; right: 0; display: flex; justify-content: center; gap: 20px; z-index: 3; }
-.lieu-bouton {
-  position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 22px 8px 10px; border: 3px solid var(--brun); border-radius: 999px;
-  background: linear-gradient(180deg, var(--papier), var(--creme)); font: 600 24px var(--titre); box-shadow: 0 5px 0 rgba(90, 59, 42, 0.3);
-}
 .lieu-bouton-img { width: 54px; height: 54px; object-fit: contain; }
 .villageois-groupe { position: absolute; left: 20px; right: 20px; bottom: 140px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 12px; z-index: 3; }
 .villageois-carte { position: relative; display: flex; flex-direction: column; align-items: center; border: none; background: none; padding: 0; transition: transform 0.12s; }
@@ -19,7 +15,6 @@
 .fiche-entete .modale-titre { text-align: left; margin: 0; }
 .fiche-portrait { width: 170px; height: 170px; object-fit: contain; border-radius: 24px; background: radial-gradient(circle, #fff4d6, var(--papier-fonce)); border: 3px solid var(--brun); }
 .fiche-metier { color: var(--brun-clair); font-size: 20px; margin: 0 0 6px; }
-.fiche-bulle { margin: 18px 0 6px; padding: 16px 20px; border-radius: 20px; background: #fffdf6; border: 3px dashed rgba(138, 98, 73, 0.5); font-size: 22px; min-height: 90px; }
 .fiche-gouts { display: flex; align-items: center; gap: 6px; font-size: 18px; color: var(--brun-clair); margin-top: 10px; }
 .commande { display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 12px; }
 .commande-portrait { width: 70px; height: 70px; object-fit: contain; }
@@ -115,8 +110,6 @@
 .dialogue-fond { place-items: end center; background: rgba(46, 34, 54, 0.35); }
 .dialogue { position: relative; width: 680px; margin-bottom: 150px; display: flex; align-items: flex-end; }
 .dialogue-portrait { position: absolute; left: -6px; bottom: 150px; width: 240px; height: 240px; object-fit: contain; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.3)); animation: apparition 0.3s ease; }
-.dialogue-bulle { flex: 1; min-height: 200px; padding: 24px 28px 34px; font-size: 24px; line-height: 1.35; }
-.dialogue-nom { display: inline-block; margin: -44px 0 10px 200px; padding: 4px 18px; border: 3px solid var(--brun); border-radius: 14px; background: var(--miel); font: 600 22px var(--titre); }
 .dialogue-texte { margin: 0; white-space: pre-line; }
 .dialogue-suite { position: absolute; right: 26px; bottom: 10px; opacity: 0; color: var(--terracotta-fonce); }
 .dialogue-suite.visible { opacity: 1; animation: flotte 1s infinite; }
@@ -143,4 +136,3 @@
 .cal-saison { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
 .cal-saison strong { width: 130px; }
 
-.journal-lettre { padding: 16px 20px; border-radius: 16px; background: linear-gradient(180deg, #fffaf0, #f3e4c4); border: 1px solid rgba(138, 98, 73, 0.4); font-size: 20px; white-space: pre-line; }

@@ -1,6 +1,7 @@
 import { expect, test, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import { etat } from './aides';
 import { textesPeuLisibles } from './contraste';
+import { VERBE } from '../src/ui/habillage/vocabulaire';
 
 /**
  * Grille tirée du top 10 des jeux mobiles, mesurée sur deux téléphones tenus debout (412 × 915 et 360 × 640) :
@@ -73,8 +74,9 @@ for (const tel of TELEPHONES) {
     // Accueil : un seul gros bouton, d'une seule couleur d'action ; le reste est discret.
     const jouer = page.locator('.ecran-titre .btn.principal');
     await expect(jouer).toHaveCount(1);
-    await expect(jouer).toHaveText('Jouer');
-    await attendreSousLePouce(jouer, tel.hauteur, 'Jouer');
+    // Le verbe du jardin remplace « Jouer ».
+    await expect(jouer).toHaveText(VERBE);
+    await attendreSousLePouce(jouer, tel.hauteur, VERBE);
     await expect(page.locator('.ecran-titre .btn.primaire')).toHaveCount(1);
     await expect(page.locator('.ecran-titre button:not(.principal)')).toHaveClass([/discret/]);
     const police = await jouer.evaluate((el: HTMLElement) => parseFloat(getComputedStyle(el).fontSize) * (el.getBoundingClientRect().height / el.offsetHeight));
@@ -83,7 +85,7 @@ for (const tel of TELEPHONES) {
     expect(await jouer.evaluate((el) => getComputedStyle(el).textShadow), 'contour sombre sous le texte clair').not.toBe('none');
     await controler('titre');
 
-    // Un seul toucher : « Jouer » mène droit à la ferme. Rien ne bloque : ni lettre, ni dialogue, ni fenêtre.
+    // Un seul toucher : « Bêcher » mène droit à la ferme. Rien ne bloque : ni lettre, ni dialogue, ni fenêtre.
     let touchers = 0;
     await jouer.tap();
     touchers++;
@@ -170,11 +172,12 @@ for (const tel of TELEPHONES) {
     await page.waitForTimeout(400);
     await controler('options');
 
-    // Au retour, plus de main : l'accueil propose « Continuer » en un seul gros bouton, le reste en discret.
+    // Au retour, plus de main : l'accueil propose « Bêcher » (avec la date) en un seul gros bouton, le reste en discret.
     await page.reload();
     const continuer = page.locator('.ecran-titre .btn.principal');
     await expect(continuer).toHaveAttribute('data-test', 'continuer');
-    await attendreSousLePouce(continuer, tel.hauteur, 'Continuer');
+    await expect(continuer.locator('span:not(.pousse)')).toHaveText(VERBE);
+    await attendreSousLePouce(continuer, tel.hauteur, 'Bêcher (reprise)');
     await expect(page.locator('.ecran-titre .btn.primaire')).toHaveCount(1);
     await expect(page.locator('.ecran-titre .btn.discret')).toHaveText(['Nouvelle partie', 'Options']);
     await controler('titre au retour');
