@@ -1,17 +1,9 @@
-.ecran-titre, .ecran-fin { background: var(--prune) center / cover no-repeat; display: flex; flex-direction: column; align-items: center; }
-.logo { margin-top: 120px; text-align: center; animation: apparition 0.8s ease; }
-.logo h1 {
-  font: 700 118px var(--titre); color: #fff6dc; letter-spacing: 1px;
-  text-shadow: 0 6px 0 var(--terracotta-fonce), 0 10px 0 var(--brun), 0 18px 30px rgba(46, 34, 54, 0.55);
-  -webkit-text-stroke: 3px var(--brun);
-}
-.logo p { display: table; margin: 14px auto 0; padding: 2px 22px; border-radius: 999px; background: var(--plaque); font: 600 34px var(--titre); color: #fffaf0; }
-.titre-discrets { display: flex; gap: 18px; justify-content: center; }
-.titre-pied { position: absolute; bottom: 20px; margin: 0; padding: 4px 18px; border-radius: 999px; background: var(--plaque); font-size: 18px; color: #fffaf0; }
-/* Fête finale : la carte est ancrée pour que « Continuer » tombe sous le pouce (75,5 % de la hauteur). */
-.fin-carte { position: absolute; left: 40px; bottom: calc(24.5% - 87px); width: 640px; padding: 30px; text-align: center; font-size: 22px; animation: apparition 0.8s ease; }
+.ecran-fin { background: var(--terreau) center / cover no-repeat; display: flex; flex-direction: column; align-items: center; }
+/* Fête finale : la page d'almanach est ancrée pour que « Continuer » tombe sous le pouce (75,5 % de la hauteur). */
+.fin-carte { position: absolute; left: 40px; bottom: calc(24.5% - 87px); width: 640px; padding: 40px 30px 30px; text-align: center; font-size: 22px; animation: apparition 0.8s ease; }
+.fin-carte::before { content: ''; position: absolute; left: 3px; right: 3px; top: 3px; height: 16px; background: var(--vichy); border-bottom: 2px solid var(--terreau); }
 .fin-carte .btn { margin-top: 8px; }
-.fin-carte h1 { font-size: 50px; margin-bottom: 14px; }
+.fin-carte h1 { font-size: 52px; font-weight: 400; margin-bottom: 14px; }
 .fin-portraits { display: flex; justify-content: center; margin: 10px 0; }
 .fin-portrait { width: 84px; height: 84px; object-fit: contain; margin: 0 -6px; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.25)); }
 .fin-stats { font-size: 19px; color: var(--brun-clair); }

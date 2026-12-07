@@ -1,7 +1,7 @@
 {
   "name": "kevbocage",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "type": "module",
   "description": "Clos-Fleuri : la ferme des Quatre Vents. Jeu original et cosy de vie à la ferme, mobile et ordinateur.",
   "scripts": {
@@ -40,7 +40,6 @@
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.6.3",
     "@capacitor/ios": "8.6.3",
-    "@fontsource/fredoka": "^5.3.0",
     "@fontsource/nunito": "^5.3.0"
   }
 }

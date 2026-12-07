@@ -1,0 +1,17 @@
+/*
+ * Mouvement signature : la pousse plantée sur l'étiquette se balance au repos, comme au vent du bocage.
+ * Une rotation autour du collet (transform seulement, aucune repeinture), coupée sous prefers-reduced-motion.
+ */
+.pousse {
+  position: absolute; left: 50%; bottom: calc(100% - 6px); width: 84px; height: 90px; margin-left: -42px;
+  pointer-events: none; transform-origin: 50% 100%; animation: pousse-balance 3.6s ease-in-out infinite;
+}
+.pousse svg { display: block; width: 100%; height: 100%; }
+@keyframes pousse-balance {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(7deg); }
+}
+.btn.plantee { overflow: visible; }
+@media (prefers-reduced-motion: reduce) {
+  .pousse { animation: none; transform: rotate(-3deg); }
+}

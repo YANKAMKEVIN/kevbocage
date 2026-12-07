@@ -1,0 +1,29 @@
+/*
+ * Écran titre : l'illustration reste entière derrière ; le nom du jardin n'est pas posé sur l'affiche,
+ * il est imprimé sur un sachet de graines de l'almanach (voir sachet.css). Une seule étiquette plantée
+ * sous le pouce, deux étiquettes discrètes dessous, l'achevé d'imprimer en pied.
+ */
+.ecran-titre { background: var(--vichy); display: flex; flex-direction: column; align-items: center; }
+.titre-planche { position: absolute; inset: 0; background: var(--terreau) center / cover no-repeat; }
+.titre-boutons .btn.principal { margin-top: 0; }
+.titre-boutons .btn.principal::after { height: 34px; }
+.titre-discrets { display: flex; gap: 18px; justify-content: center; margin-top: 16px; }
+.titre-discrets .btn:first-child:not(:last-child) { transform: rotate(-1.5deg); }
+.titre-discrets .btn:last-child { transform: rotate(1.5deg); }
+.titre-discrets .btn:active:not(:disabled) { transform: translateY(4px); }
+/* Achevé d'imprimer : une bande de papier en bas de page, comme au dos d'un almanach. */
+.titre-pied {
+  position: absolute; bottom: 18px; margin: 0; padding: 6px 22px; border-radius: 2px; border: 2px solid var(--terreau);
+  background: var(--papier); font-size: 17px; color: var(--brun-clair); letter-spacing: 0.5px; box-shadow: 0 3px 0 rgba(107, 74, 43, 0.35);
+}
+
+/* Téléphone couché (scène de 1368 à 1440 × 720) : planche à gauche sur la nappe, sachet au centre, étiquettes à droite. */
+.paysage .ecran-titre { display: block; background: var(--vichy-nappe); }
+.paysage .titre-planche {
+  inset: auto; left: 44px; top: 34px; width: 366px; height: 652px; border: 10px solid #fffaf0; border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--terreau), 0 10px 0 rgba(107, 74, 43, 0.3), 0 20px 34px rgba(40, 28, 16, 0.35); transform: rotate(-1.5deg);
+}
+.paysage .sachet { position: absolute; left: 456px; width: calc(100% - 456px - 466px); margin: 0; }
+.paysage .titre-boutons { left: auto; right: 34px; width: 400px; top: 46%; }
+.paysage .titre-boutons .btn.principal { min-width: 380px; }
+.paysage .titre-pied { left: auto; right: 34px; bottom: 26px; }

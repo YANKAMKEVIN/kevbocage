@@ -1,7 +1,23 @@
 :root {
-  --creme: #f6ebd3;
-  --papier: #fbf4e4;
-  --papier-fonce: #efe0c0;
+  /* Papier d'almanach (planche de direction : #FBF0C9) et ses deux tons voisins. */
+  --creme: #f6e9c0;
+  --papier: #fbf0c9;
+  --papier-fonce: #efdfb0;
+  /* Palette du Clos-Fleuri : vert feuille, rose, terreau (décor ; les textes gardent les encres plus sombres). */
+  --feuille: #5e8f3e;
+  --terreau: #6b4a2b;
+  /* Couleur d'action (étiquette de pot plantée) : vert feuille assombri, texte crème à 4,5:1 au moins. */
+  --action-clair: #4a7a32;
+  --action: #3f6b2a;
+  --action-ombre: #26421a;
+  /* Encre bleu-noir des lettres de Tante Odile. */
+  --encre: #27355e;
+  /* Teinte rose des étiquettes choisies (texte brun lisible dessus). */
+  --rose-pale: #f4c4d0;
+  /* Tissu vichy (nappe, liserés, fond de sachet) : deux bandes croisées, aucun fichier image. */
+  --vichy: repeating-linear-gradient(90deg, rgba(229, 143, 166, 0.55) 0 12px, transparent 12px 24px), repeating-linear-gradient(0deg, rgba(229, 143, 166, 0.55) 0 12px, transparent 12px 24px), #fff7e6;
+  --vichy-nappe: repeating-linear-gradient(90deg, rgba(229, 143, 166, 0.38) 0 22px, transparent 22px 44px), repeating-linear-gradient(0deg, rgba(229, 143, 166, 0.38) 0 22px, transparent 22px 44px), #fbf3e2;
+  --vichy-vert: repeating-linear-gradient(90deg, rgba(94, 143, 62, 0.5) 0 10px, transparent 10px 20px), repeating-linear-gradient(0deg, rgba(94, 143, 62, 0.5) 0 10px, transparent 10px 20px), #f7f6e4;
   --brun: #5a3b2a;
   /* Texte secondaire : 4,9:1 au moins sur tous les papiers (l'ancien #8a6249 tombait à 4,1:1 sur le papier foncé). */
   --brun-clair: #75513c;
@@ -20,14 +36,15 @@
   --argent: #8a96a6;
   --or: #c48a12;
   --eteint: #c9b89a;
-  --rose: #e9a3a0;
+  --rose: #e58fa6;
   --ciel: #9cc9e0;
   --prune: #5b3f5e;
   --prune-fonce: #2e2236;
   /* Plaque sombre sous un texte clair posé sur une illustration (5,8:1 même sur un fond blanc). */
   --plaque: rgba(46, 34, 54, 0.78);
   --ombre: 0 6px 0 rgba(90, 59, 42, 0.25), 0 12px 28px rgba(46, 34, 54, 0.25);
-  --titre: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --titre: 'Gloock', Georgia, 'Times New Roman', serif;
+  --cursive: 'Dancing Script', 'Segoe Script', cursive;
   --texte: 'Nunito', system-ui, sans-serif;
   --echelle: 1;
 }
@@ -38,17 +55,20 @@ html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: var(--prune-fonce);
+  background: #2b1f14;
   color: var(--brun);
   font-family: var(--texte);
   font-weight: 700;
   -webkit-font-smoothing: antialiased;
+  /* Gloock n'a qu'une graisse : jamais de faux gras ni de faux italique. */
+  font-synthesis: none;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
   overscroll-behavior: none;
   touch-action: manipulation;
 }
+
 
 button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { cursor: default; }
@@ -65,9 +85,9 @@ p { margin: 0 0 10px; }
   /* encoche et barre d'accueil des iPhone : la scène tient dans la zone utile (src/ui/zone.ts) */
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   background:
-    radial-gradient(circle at 20% 15%, rgba(242, 181, 68, 0.18), transparent 40%),
-    radial-gradient(circle at 80% 85%, rgba(141, 181, 128, 0.18), transparent 45%),
-    var(--prune-fonce);
+    radial-gradient(circle at 20% 15%, rgba(229, 143, 166, 0.16), transparent 40%),
+    radial-gradient(circle at 80% 85%, rgba(94, 143, 62, 0.2), transparent 45%),
+    #2b1f14;
 }
 
 /* Scène logique 720×1280, mise à l'échelle sans flou de mise en page. */
